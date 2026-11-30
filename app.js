@@ -118,6 +118,11 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   if(/^["\u201C\u201D\u2018\u2019'(]/.test(w1[0]))continue;
   ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--;
  }
+ for(let z=0;z<ch.length&&ch.length>1;z++){
+  if(/[\p{L}\p{N}]/u.test(ch[z].t))continue;
+  if(z>0){ch[z-1].t=ch[z-1].t.replace(/\s+$/,"")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--}
+  else{ch[1].t=ch[0].t.trim()+ch[1].t;ch[1].w0=ch[0].w0;ch.splice(0,1);z--}
+ }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
