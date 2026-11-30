@@ -1,0 +1,131 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff}
+#app{max-width:480px;height:100dvh;margin:0 auto;position:relative;overflow:hidden;background:#0d3b2e}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:18px 16px;overflow-y:auto}
+.light{background:#f6f1e4;color:#1d2b24}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{border:0;background:rgba(0,0,0,.08);width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;color:inherit}
+h1{font-size:22px;margin:0}
+.sub{opacity:.65;font-size:14px;margin:0 0 14px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:#fff;border:1px solid #e3dcc6;border-radius:14px;padding:14px;margin-bottom:10px;font-size:16px;cursor:pointer;color:#1d2b24}
+.item .grow{flex:1}.item b{display:block;font-size:17px}.item small{opacity:.65}
+.dot{width:46px;height:46px;border-radius:50%;flex:none}
+.tick{color:#0d7a55;font-weight:700}
+.play{width:42px;height:42px;border-radius:50%;background:#0d7a55;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.splash{align-items:center;justify-content:center;text-align:center;gap:10px;background:radial-gradient(circle at 50% 30%,#1b6b50,#0a2a21)}
+.logo{width:110px;height:110px;border-radius:28px;border:2px dashed rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.8}
+.cta{margin-top:24px;border:0;background:#e0b94f;color:#2a2108;font-size:17px;font-weight:700;padding:14px 36px;border-radius:30px;cursor:pointer}
+.player{padding:0;background:#000}
+.onair{color:#ff5a4d;font-weight:700}
+
+.lt{display:flex;justify-content:space-between;align-items:center}
+.badge{background:rgba(0,0,0,.5);padding:6px 12px;border-radius:16px;font-size:14px}
+.back.sm{font-size:16px}
+.listen{margin:6px auto 4px;padding:12px 28px;font-size:16px}
+.nextup{font-size:13px;opacity:.9;background:rgba(0,0,0,.45);border-radius:10px;padding:8px;margin-top:6px}
+.lang select{background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px 6px}
+
+@font-face{font-family:"AmiriQuran";src:url(assets/AmiriQuran.ttf) format("truetype");font-display:block}
+.stage{overflow:hidden;color:#fff}
+.stage .bg{position:absolute;inset:0;background-size:cover;background-position:50% 20%;transition:background-image .4s}
+.stage .vig{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 55%,rgba(0,0,0,.78) 100%)}
+.hd{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0;gap:8px}
+.hd .back{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+.splate{flex:1;text-align:center;font-family:"AmiriQuran",serif;text-shadow:0 2px 8px #000}
+.splate b{display:block;font-size:26px;font-weight:400;line-height:1.3;color:#fbe9b4}
+.splate small{display:block;margin-top:3px;font-family:system-ui,sans-serif;font-size:12px;opacity:.85;letter-spacing:.5px}
+.mark{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}.mark svg{width:100%;height:100%}
+.mid{position:absolute;z-index:2;left:0;right:0;top:50%;transform:translateY(-38%);display:flex;flex-direction:column;align-items:center}
+.orn{width:92%;height:26px;filter:drop-shadow(0 1px 1px rgba(255,255,255,.5))}.orn svg{width:100%;height:100%}.orn.flip{transform:scaleY(-1)}
+.band{width:100%;min-height:132px;display:flex;align-items:center;justify-content:center;padding:14px 22px;
+ background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.82) 9%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.82) 91%,rgba(255,255,255,0) 100%),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.35));
+ box-shadow:0 0 40px rgba(255,255,255,.35)}
+.band.pulse{animation:fadein .6s ease}
+@keyframes fadein{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ar2{font-family:"AmiriQuran","Amiri","Noto Naskh Arabic",serif;direction:rtl;text-align:center;color:#1b1a17;font-size:31px;line-height:2.05;text-shadow:none;letter-spacing:0;word-spacing:0;text-rendering:optimizeLegibility;font-feature-settings:"calt" 1,"liga" 1,"mark" 1,"mkmk" 1}
+.ar2.l{font-size:26px}.ar2.xl{font-size:22px;line-height:2}
+.trl{margin:12px 22px 0;text-align:center;font-size:15.5px;line-height:1.5;text-shadow:0 1px 6px #000,0 0 14px #000;min-height:24px}
+.rplate{position:absolute;z-index:3;right:0;bottom:168px;min-width:62%;max-width:92%;padding:8px 22px 8px 30px;text-align:center;border-radius:14px 0 0 14px;
+ background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.93) 30%);color:#1b1a17;border-left:3px solid #b08a3c;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.rplate small{display:inline;font-size:13px;color:#7a5c1e;margin-inline-start:6px}
+.rplate small::after{content:" /"}
+.rplate b{font-family:"AmiriQuran",serif;font-weight:400;font-size:23px}
+.rplate em{display:block;font-style:normal;font-size:11px;opacity:.65;margin-top:-2px}
+.foot{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:0 18px 16px;text-align:center}
+.foot .bar{margin-top:8px}
+.foot .ctl{margin:10px 0 0}.foot .ctl button{width:44px;height:44px}.foot .ctl .big{width:58px;height:58px}
+.foot .lt{margin-bottom:4px;display:flex;justify-content:center}
+.foot .listen{margin:8px auto 4px}
+.foot .nextup{margin-top:4px;font-size:12px}
+.foot .note{display:none;text-shadow:0 1px 4px #000}
+.bar{height:5px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:#e0b94f}
+.ctl{display:flex;justify-content:center;align-items:center;gap:22px}
+.ctl button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;font-size:18px;cursor:pointer;backdrop-filter:blur(6px)}
+.ctl .big{background:#e0b94f;color:#2a2108;font-size:24px}
+.note{font-size:12px;opacity:.9;min-height:16px;margin-bottom:2px}
+.lang{display:flex;justify-content:center;gap:6px;font-size:13px;opacity:.95;margin-bottom:4px}
+.lang select{background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px 6px}
+.band.pulse{animation:none}.band.pulse .ar2{animation:fadein .5s ease}
+.orn{height:30px}.orn svg g{stroke-width:1.9}
+.band{background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.88) 8%,rgba(255,255,255,.94) 50%,rgba(255,255,255,.88) 92%,rgba(255,255,255,0) 100%)}
+
+.alogo{width:100%;height:100%;overflow:visible}
+.splogo{width:170px;height:170px;filter:drop-shadow(0 0 22px rgba(226,181,80,.45));animation:pop 1.2s cubic-bezier(.2,.9,.3,1.2) both}
+.mark{filter:drop-shadow(0 0 8px rgba(226,181,80,.5)) drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.lg-ring,.lg-sq{stroke-dasharray:100;stroke-dashoffset:100;animation:draw 2s ease-out .15s forwards}
+.lg-sq+.lg-sq,.lg-spin .lg-sq:nth-child(2){animation-delay:.6s}
+.lg-disc{animation:fadein .8s ease both}
+.lg-dots{animation:spin 40s linear infinite;transform-origin:100px 100px}
+.lg-spin{transform-origin:100px 100px;animation:spin 48s linear infinite}
+.lg-spin2{transform-origin:100px 100px;animation:spin 60s linear infinite reverse;opacity:0;animation-name:spin,fadeI;animation-duration:60s,1s;animation-delay:0s,1.4s;animation-fill-mode:none,forwards;animation-direction:reverse,normal;animation-iteration-count:infinite,1;animation-timing-function:linear,ease}
+.lg-in{opacity:.7;animation:fadein 1s ease 1s both}
+.lg-core{transform-origin:100px 100px;animation:pop 1s cubic-bezier(.2,.9,.3,1.3) .9s both,breathe 4s ease-in-out 2s infinite}
+.lg-shine{transform-origin:100px 100px;animation:shine 5s ease-in-out 2.4s infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeI{to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes breathe{50%{transform:scale(1.07);filter:drop-shadow(0 0 6px #ffe9a0)}}
+@keyframes shine{0%,60%{opacity:0;transform:translateX(-60px)}75%{opacity:.35}100%{opacity:0;transform:translateX(260px)}}
+
+.splate .sur-en{font-family:system-ui,sans-serif;font-size:11px;color:#fbe9b4;letter-spacing:.2px;opacity:.95}
+.source-credit{display:none;position:absolute;z-index:5;top:98px;left:10px;right:10px;margin:0 auto;width:max-content;max-width:95%;text-align:center;font:9px/1.3 system-ui,sans-serif;text-shadow:0 1px 5px #000;min-height:12px;color:#fff;background:rgba(0,0,0,.82);border-radius:8px;padding:6px 8px}.source-credit.show{display:block}
+.source-credit a{color:#fbe9b4;text-decoration:underline}
+
+.verse-mark{font-family:"AmiriQuran",serif;font-size:.72em;white-space:nowrap;margin-inline-start:.16em;vertical-align:baseline;position:relative;top:-.14em;line-height:0;display:inline-block;text-shadow:none}
+.rplate em{display:block;font-style:normal;font-family:system-ui,sans-serif;font-size:10px;white-space:nowrap;opacity:1;margin-top:3px;color:#4b3920;text-shadow:none}
+
+.rplate b{font-size:20px}
+
+.rplate{bottom:178px}
+.source-credit{display:none;position:absolute;z-index:5;top:98px;left:10px;right:10px;margin:0 auto;width:max-content;max-width:95%;text-align:center;font:9px/1.3 system-ui,sans-serif;text-shadow:0 1px 5px #000;min-height:12px;color:#fff;background:rgba(0,0,0,.82);border-radius:8px;padding:6px 8px}.source-credit.show{display:block}
+.source-credit a{color:#fbe9b4;text-decoration:underline}
+
+.source-credit{display:none;position:absolute;z-index:5;top:98px;left:10px;right:10px;margin:0 auto;width:max-content;max-width:95%;text-align:center;font:9px/1.3 system-ui,sans-serif;text-shadow:0 1px 5px #000;min-height:12px;color:#fff;background:rgba(0,0,0,.82);border-radius:8px;padding:6px 8px}.source-credit.show{display:block}.source-credit.show{display:block}.source-toggle{position:absolute;z-index:4;left:12px;top:72px;border:0;background:rgba(0,0,0,.5);color:#fff;border-radius:50%;width:28px;height:28px;font-size:17px;cursor:pointer}
+.rplate{bottom:168px}
+
+/* ===== layout v3: flow layout, translation never overlaps the reciter plate ===== */
+.stage{display:flex;flex-direction:column}
+.stage .hd{position:relative;flex:none;padding:14px 14px 4px}
+.stage .mid{position:relative;top:auto;transform:none;flex:1 1 auto;min-height:0;overflow:hidden;justify-content:center;padding:0 0 4px}
+.stage .orn{flex:none;height:24px}
+.stage .band{flex:none;min-height:96px;padding:10px 20px}
+.stage .trl{flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;margin:8px 20px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.stage .rplate{position:relative;flex:none;right:auto;bottom:auto;align-self:flex-end;margin:6px 0 8px}
+.stage .foot{position:relative;flex:none;left:auto;right:auto;bottom:auto;padding:0 16px 12px}
+.stage .foot .listen{margin:4px auto 2px;padding:10px 26px}
+.stage .foot .nextup{padding:6px 8px;margin-top:2px}
+.stage .foot .lang{margin-bottom:2px}
+.stage .foot .lt{margin-bottom:2px}
+.stage .foot .note{display:block;font-size:11px;min-height:14px}
+.rplate.swap{animation:swapin .9s ease}
+@keyframes swapin{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:none}}
+.ar2[dir]{}
+@media (max-height:700px){.stage .band{min-height:70px;padding:6px 16px}.stage .orn{height:16px}.splate b{font-size:22px}.stage .foot .nextup{display:none}.rplate b{font-size:18px}}
+
+#arv .bsm{display:block;font-size:.8em;color:#8a6723;margin-bottom:.15em;line-height:1.5}
+.hd .splate{position:absolute;left:62px;right:62px;top:14px;flex:none;pointer-events:none}
+.verse-mark{color:inherit}
+
+.source-credit .cr-fine{margin-top:4px;font-size:8px;opacity:.7}
