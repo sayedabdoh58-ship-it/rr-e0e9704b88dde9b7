@@ -44,42 +44,94 @@ function stageHTML(opts){return `<div class="bg"></div><div class="vig"></div>
  
  <div class="rplate" id="rb"></div>
  <div class="foot"><div class="note" id="note"></div><div class="lang" id="lg"></div>${opts.live?`<div class="lt"><span class="badge" id="badge"></span></div>`:""}<div class="bar"><i></i></div>${opts.live?`<button class="cta listen" id="listen">▶ استمع الآن · Listen</button><div class="nextup" id="nx"></div>`:""}</div>`}
-function buildTr(t,n,txt){t.textContent="";t.append(document.createTextNode(n==null?"":n+". "));
+function arPh(ar){
+ const w=(ar||"").split(/\s+/).filter(Boolean);
+ if(!w.length)return [];
+ const norm=x=>x.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"");
+ const WAQF=/[\u06D6-\u06DB\u06DE\u06E9]/;
+ const EX=new Set(["\u0648\u062c\u0647","\u0648\u0644\u064a","\u0648\u0639\u062f","\u0648\u064a\u0644","\u0648\u0647\u0645","\u0648\u0635\u0644","\u0648\u0642\u062a","\u0648\u0644\u062f","\u0648\u0632\u0646","\u0648\u062c\u062f","\u0648\u0631\u062f","\u0648\u0635\u0641","\u0648\u0633\u0637","\u0648\u0636\u0639","\u0648\u0642\u0639","\u0648\u0642\u0641","\u0648\u0643\u0644","\u0648\u0647\u0628","\u0648\u062d\u062f","\u0648\u062a\u0631","\u0648\u062b\u0642","\u0648\u0637\u0646"]);
+ const out=[];let c=0;
+ for(let i2=0;i2<w.length;i2++){
+  const nz=norm(w[i2]);
+  const brk=i2>0&&(WAQF.test(w[i2-1])||(/^(\u0648|\u0641|\u0628\u0644|\u062b\u0645|\u0644\u0643\u0646|\u0644\u0640)/.test(nz)&&!EX.has(nz.slice(0,3))));
+  if(brk&&c>0){out.push(c);c=0}
+  c++;
+ }
+ if(c)out.push(c);
+ const mm=[];out.forEach(x=>{if(x<=1&&mm.length)mm[mm.length-1]+=x;else mm.push(x)});
+ return mm;
+}
+function engSegs(W,P){
+ const E=W.length,A=P.reduce((x,y)=>x+y,0)||1;
+ if(!P.length||!E)return [[0,E]];
+ const CONJ=new Set(["and","but","then","for","so","or","nor","yet","indeed","verily","while","when","thus"]);
+ const sc=i=>{if(i<=0||i>=E)return -9;let v=0;
+  if(/[,;:.!?\u061F\u061B]$/.test(W[i-1]))v=2;
+  if(CONJ.has(W[i].toLowerCase().replace(/[^a-z]/g,"")))v=Math.max(v,1);
+  return v};
+ const bnds=[];let cum=0;
+ for(let j2=0;j2<P.length-1;j2++){
+  cum+=P[j2];
+  const tgt=Math.max(1,Math.min(E-1,Math.round(cum/A*E)));
+  let best=tgt,bs=-99;
+  for(let d=0;d<=3;d++){const cand=d?[tgt-d,tgt+d]:[tgt];
+   for(const i2 of cand){if(i2<1||i2>E-1)continue;const v=sc(i2)-d*0.5;if(v>bs){bs=v;best=i2}}}
+  bnds.push(best);
+ }
+ for(let j2=1;j2<bnds.length;j2++)if(bnds[j2]<=bnds[j2-1])bnds[j2]=bnds[j2-1]+1;
+ for(let j2=bnds.length-1;j2>=0;j2--){const mx=E-(bnds.length-j2);if(bnds[j2]>mx)bnds[j2]=mx;}
+ const segs=[];let s0=0;
+ bnds.forEach(b=>{if(b>s0&&b<E){segs.push([s0,b]);s0=b}});
+ segs.push([s0,E]);
+ return segs;
+}
+function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n==null?"":n+". "));
  const PRON=new Set(["him","her","them","it","us","me","you","allah","his","their","its","your","our","my","himself","herself","themselves","thee","thy","thine","thereof","therein"]);
  const FUNC=new Set(["of","to","for","from","in","with","on","by","upon","at","into","unto","over","under","about","as","that","and","or","nor","but","then","so","is","was","are","were","be","been","being","not","all","every","no","has","have","had","will","shall","may","can","who","whom","which","than","toward","towards","against","among","between","through","without","within"]);
- let m=txt.match(/[^,;:\u060C\u061B.!?\u061F\-\u2013\u2014]+[,;:\u060C\u061B.!?\u061F\-\u2013\u2014]*\s*/g)||[txt];
- m=m.reduce((a,p)=>{if(/[\p{L}\p{N}]/u.test(p)||!a.length)a.push(p);else a[a.length-1]+=p;return a},[]);
+ const BR=new Set(["through","that","and","but","then","for","in","with","of","from","to","as","when","who","whom","which","is","are","will","not","indeed","among","upon","by","or","so","thus","verily","while","if","until"]);
+ const W=(txt||"").trim().split(/\s+/).filter(Boolean);
+ if(!W.length){window.__trc={cum:[1],rng:[[0,1]],els:[],on:-1};return}
+ const P=arPh(ar);
+ const segs=engSegs(W,P);
  const ch=[];
- m.forEach(p=>{
-  p.split(/(\[[^\]]*\])/).forEach(piece=>{
-   if(!piece)return;
-   if(/^\s*\[[^\]]*\]\s*$/.test(piece)){ch.push({t:(piece.match(/^\s/)?" ":"")+piece.trim()+" ",h:false});return}
-   const w=piece.trim().split(/\s+/).filter(Boolean);if(!w.length)return;
-   if(w.length<=6)ch.push({t:piece,h:true});
-   else{const BR=new Set(["through","that","and","but","then","for","in","with","of","from","to","as","when","who","whom","which","is","are","will","not","indeed","among","upon","by","or","so","thus","verily","while","if","until"]);
-    let j2=0;while(j2<w.length){let e=j2+1;while(e<w.length){const cur=e-j2;const nw=w[e].toLowerCase().replace(/[^a-z]/g,"");if(cur>=2&&BR.has(nw))break;if(cur>=5)break;e++}
-     ch.push({t:w.slice(j2,e).join(" ")+" ",h:true});j2=e}}
-  });
- });
+ segs.forEach(([a,b],si)=>{const words=W.slice(a,b);if(!words.length)return;
+  if(words.length<=6){ch.push({t:words.join(" ")+" ",si,w0:a,w1:b,sa:a,sb:b});return}
+  let j2=0;while(j2<words.length){let e=j2+1;
+   while(e<words.length){const cur=e-j2;const nw=words[e].toLowerCase().replace(/[^a-z]/g,"");if(cur>=2&&BR.has(nw))break;if(cur>=5)break;e++}
+   ch.push({t:words.slice(j2,e).join(" ")+" ",si,w0:a+j2,w1:a+e,sa:a,sb:b});j2=e}});
  for(let z=1;z<ch.length;z++){
-  if(!ch[z].h||!ch[z-1].h)continue;
+  if(ch[z].si!==ch[z-1].si)continue;
   const fw=(ch[z].t.trim().split(/\s+/)[0]||"").toLowerCase().replace(/[^a-z\u2019']/g,"");
   const pw=(ch[z-1].t.trim().split(/\s+/).pop()||"").toLowerCase().replace(/[^a-z]/g,"");
-  if(PRON.has(fw)&&FUNC.has(pw)){ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch.splice(z,1);z--}
+  if(PRON.has(fw)&&FUNC.has(pw)){ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--}
  }
-for(let z=1;z<ch.length;z++){if(!ch[z].h||!ch[z-1].h)continue;
+ for(let z=1;z<ch.length;z++){
+  if(ch[z].si!==ch[z-1].si)continue;
   const w1=ch[z].t.trim().split(/\s+/).filter(Boolean);
   if(w1.length!==1)continue;
   const pe=ch[z-1].t.trim();if(/[.!?\u061F\u061B]$/.test(pe))continue;
   if(/^["\u201C\u201D\u2018\u2019'(]/.test(w1[0]))continue;
-  ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch.splice(z,1);z--}
+  ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--;
+ }
+ const A=P.reduce((x,y)=>x+y,0)||1;
+ const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
+ const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
+  const segA=Math.max(1,s1-s0),segW=Math.max(1,o.sb-o.sa);
+  const f0=(s0+segA*(o.w0-o.sa)/segW)/A,f1=(s0+segA*(o.w1-o.sa)/segW)/A;
+  return [Math.max(0,Math.min(1,f0)),Math.max(0,Math.min(1,f1))]});
  let tot=0;const cum=[],els=[];
- ch.forEach(o=>{const e=document.createElement("span");e.className="ph"+(o.h?"":" phb");e.textContent=o.t;t.append(e);
-  if(o.h){tot+=o.t.trim().split(/\s+/).filter(Boolean).length;cum.push(tot);els.push(e)}});
- const d=tot||1;
- window.__trc={cum:cum.map(v=>v/d),els:els,on:-1}}
-function hl(c,tp,i){if(i===-100)return;const R=window.__trc;if(!R||!R.els.length)return;const cu=c.x.cues;let k=-1;for(let j2=0;j2<cu.length;j2++){if(tp>=cu[j2][0])k=j2;else break}if(k<0||cu[k][1]!==i)return;const sp=c.x.span&&c.x.span[k],a=sp?sp[0]:cu[k][0],b=sp?sp[1]:(cu[k+1]?cu[k+1][0]:a+10),T=tp-0.2,an=c.x.anc&&c.x.anc[k];const vt=(i===-101?((D.bsm&&D.bsm.ar)||""):((c.x.arabic&&c.x.arabic[i])||""));const ww=vt.split(/\s+/);const nw=ww.length;let p;if(an&&an.length>=2){let m=-1;for(let j=0;j<an.length;j++){if(T>=an[j][0])m=j;else break}p=m<0?0:(an[m-(m&1)][1]+((an[m-(m&1)+1]||an[m-(m&1)])[1]))/2;p=Math.max(0,Math.min(1,p));}else p=Math.max(0,Math.min(1,(T-a)/Math.max(b-a,1)));let wi=-1,pw=p;if(nw>1){let tt=0;const cc=[];for(const x of ww){tt+=x.length+1;cc.push(tt)}const tg=p*tt;wi=0;while(wi<cc.length-1&&cc[wi]<tg)wi++;pw=Math.min(1,(wi+1)/nw)}let q=-1;try{const TM=c.x.trmap&&c.x.trmap[i];if(TM&&wi>=0){const qq=TM[wi];if(qq!=null)q=qq}}catch(e){}if(q<0){if(!R.cc||R.cvt!==vt){let w2=vt.split(/\s+/).filter(Boolean);if(w2.length>4&&w2[0].indexOf("\u0628\u0650\u0633\u0645")===0)w2=w2.slice(4);if(!w2.length)w2=[""];let t2=0;const c2=[];for(const w of w2){t2+=w.length+1;c2.push(t2)}R.cvt=vt;R.cc=R.cum.map(f=>{const kk=Math.max(1,Math.min(w2.length,Math.round(f*w2.length)));return (c2[kk-1]||t2)/t2})}q=0;while(q<R.cc.length-1&&p>R.cc[q])q++;}if(q!==R.on){if(R.on>=0)R.els[R.on].classList.remove("on");R.els[q].classList.add("on");R.on=q}}
-function setVerse(s,ar,tr,i,v0){const a=s.querySelector("#arv"),t=s.querySelector("#trv"),midEl=s.querySelector(".mid");if(i===-100){if(midEl)midEl.style.visibility="hidden";return}if(midEl)midEl.style.visibility="";if(i===-101){const B=D.bsm||{};a.textContent="";const bb=document.createElement("span");bb.className="bsm";bb.textContent=B.ar||"";a.append(bb);a.className="ar2";buildTr(t,null,((B.tr&&(B.tr[S.lang]||B.tr.en))||""));const bd=s.querySelector(".band");bd.classList.remove("pulse");void bd.offsetWidth;bd.classList.add("pulse");return}v=ar[i]||"",n=(window.__META?window.__META[i].n:(v0||1)+i),d=String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]);a.textContent="";let bs="",rest=v;{const w=v.split(" "),nz=x=>x.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0671\u0622\u0623\u0625]/g,"\u0627");if(w.length>4&&nz(w.slice(0,4).join(" "))==="\u0628\u0633\u0645 \u0627\u0644\u0644\u0647 \u0627\u0644\u0631\u062d\u0645\u0646 \u0627\u0644\u0631\u062d\u064a\u0645"){bs=w.slice(0,4).join(" ");rest=w.slice(4).join(" ")}}if(bs){const b=document.createElement("span");b.className="bsm";b.textContent=bs;a.append(b)}a.append(document.createTextNode(rest));a.className="ar2 "+(rest.length>70?"xl":rest.length>40?"l":"");const mark=document.createElement("span");mark.className="verse-mark";mark.textContent=" ﴿"+d+"﴾";a.append(mark);buildTr(t,n,tr[i]||"");const c=s.querySelector("#source-credit");if(c)c.innerHTML=creditHTML();s.querySelector(".band").classList.remove("pulse");void s.querySelector(".band").offsetWidth;s.querySelector(".band").classList.add("pulse")}function creditHTML(){const L=(D.languages.find(l=>l.code===S.lang)||D.languages[0]),T=(D.sources||{})[L.code]||(D.sources||{}).en;
+ ch.forEach(o=>{
+  const parts=o.t.split(/(\[[^\]]*\])/).filter(x=>x.length);
+  const arr=[];
+  parts.forEach(pc=>{const e=document.createElement("span");e.className="ph";e.textContent=pc;t.append(e);arr.push(e)});
+  tot+=o.t.replace(/\[[^\]]*\]/g," ").trim().split(/\s+/).filter(Boolean).length;
+  cum.push(tot);els.push(arr);
+ });
+ window.__trc={cum:cum.map(v=>v/(tot||1)),rng:rng,els:els,on:-1}}
+function hl(c,tp,i){if(i===-100)return;const R=window.__trc;if(!R||!R.els.length)return;const cu=c.x.cues;let k=-1;for(let j2=0;j2<cu.length;j2++){if(tp>=cu[j2][0])k=j2;else break}if(k<0||cu[k][1]!==i)return;const sp=c.x.span&&c.x.span[k],a=sp?sp[0]:cu[k][0],b=sp?sp[1]:(cu[k+1]?cu[k+1][0]:a+10),T=tp-0.2,an=c.x.anc&&c.x.anc[k];const vt=(i===-101?((D.bsm&&D.bsm.ar)||""):((c.x.arabic&&c.x.arabic[i])||""));const ww=vt.split(/\s+/);const nw=ww.length;let p;if(an&&an.length>=2){let m=-1;for(let j=0;j<an.length;j++){if(T>=an[j][0])m=j;else break}p=m<0?0:(an[m-(m&1)][1]+((an[m-(m&1)+1]||an[m-(m&1)])[1]))/2;p=Math.max(0,Math.min(1,p));}else p=Math.max(0,Math.min(1,(T-a)/Math.max(b-a,1)));let wi=-1,pw=p;if(nw>1){let tt=0;const cc=[];for(const x of ww){tt+=x.length+1;cc.push(tt)}const tg=p*tt;wi=0;while(wi<cc.length-1&&cc[wi]<tg)wi++;pw=Math.min(1,(wi+1)/nw)}let q=-1;try{const TM=c.x.trmap&&c.x.trmap[i];if(TM&&wi>=0){const qq=TM[wi];if(qq!=null)q=qq}}catch(e){}
+ if(q<0&&R.rng&&R.rng.length){let off=0;const wwv=vt.split(/\s+/).filter(Boolean);if(wwv.length>4&&wwv[0].indexOf("\u0628\u0650\u0633\u0645")===0)off=4;const nn=Math.max(1,wwv.length-off);const wf=Math.max(0,Math.min(1,(wi-off)/nn));q=0;for(let i2=0;i2<R.rng.length;i2++){if(wf>=R.rng[i2][0]-1e-6)q=i2;else break}}
+ if(q<0){if(!R.cc||R.cvt!==vt){let w2=vt.split(/\s+/).filter(Boolean);if(w2.length>4&&w2[0].indexOf("\u0628\u0650\u0633\u0645")===0)w2=w2.slice(4);if(!w2.length)w2=[""];let t2=0;const c2=[];for(const w of w2){t2+=w.length+1;c2.push(t2)}R.cvt=vt;R.cc=R.cum.map(f=>{const kk=Math.max(1,Math.min(w2.length,Math.round(f*w2.length)));return (c2[kk-1]||t2)/t2})}q=0;while(q<R.cc.length-1&&p>R.cc[q])q++;}if(q!==R.on){const off=k2=>{const e=R.els[k2];(Array.isArray(e)?e:[e]).forEach(x=>x.classList.remove("on"))};const on=k2=>{const e=R.els[k2];(Array.isArray(e)?e:[e]).forEach(x=>x.classList.add("on"))};if(R.on>=0)off(R.on);on(q);R.on=q}}
+function setVerse(s,ar,tr,i,v0){const a=s.querySelector("#arv"),t=s.querySelector("#trv"),midEl=s.querySelector(".mid");if(i===-100){if(midEl)midEl.style.visibility="hidden";return}if(midEl)midEl.style.visibility="";if(i===-101){const B=D.bsm||{};a.textContent="";const bb=document.createElement("span");bb.className="bsm";bb.textContent=B.ar||"";a.append(bb);a.className="ar2";buildTr(t,null,((B.tr&&(B.tr[S.lang]||B.tr.en))||""),B.ar||"");const bd=s.querySelector(".band");bd.classList.remove("pulse");void bd.offsetWidth;bd.classList.add("pulse");return}v=ar[i]||"",n=(window.__META?window.__META[i].n:(v0||1)+i),d=String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]);a.textContent="";let bs="",rest=v;{const w=v.split(" "),nz=x=>x.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0671\u0622\u0623\u0625]/g,"\u0627");if(w.length>4&&nz(w.slice(0,4).join(" "))==="\u0628\u0633\u0645 \u0627\u0644\u0644\u0647 \u0627\u0644\u0631\u062d\u0645\u0646 \u0627\u0644\u0631\u062d\u064a\u0645"){bs=w.slice(0,4).join(" ");rest=w.slice(4).join(" ")}}if(bs){const b=document.createElement("span");b.className="bsm";b.textContent=bs;a.append(b)}a.append(document.createTextNode(rest));a.className="ar2 "+(rest.length>70?"xl":rest.length>40?"l":"");const mark=document.createElement("span");mark.className="verse-mark";mark.textContent=" ﴿"+d+"﴾";a.append(mark);buildTr(t,n,tr[i]||"",rest);const c=s.querySelector("#source-credit");if(c)c.innerHTML=creditHTML();s.querySelector(".band").classList.remove("pulse");void s.querySelector(".band").offsetWidth;s.querySelector(".band").classList.add("pulse")}function creditHTML(){const L=(D.languages.find(l=>l.code===S.lang)||D.languages[0]),T=(D.sources||{})[L.code]||(D.sources||{}).en;
  return T?'<div>Translation ('+L.name+'): '+T.name+'</div>':''}
 function plate(r){return `<small>القارئ</small><b>${r.nameAr}</b><em>Sheikh ${r.nameEn}</em>`}
 
