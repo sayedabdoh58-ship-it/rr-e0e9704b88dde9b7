@@ -1,0 +1,128 @@
+(function(){
+const D=window.APP_DATA, app=document.getElementById("app");
+const supportedLanguageCodes=new Set(D.languages.map(l=>l.code));
+const initialLanguage=(()=>{
+ const saved=localStorage.getItem("lang");
+ if(saved&&supportedLanguageCodes.has(saved))return saved;
+ const phoneLanguage=String(navigator.language||"").toLowerCase().split(/[-_]/)[0];
+ const hasTranslation=supportedLanguageCodes.has(phoneLanguage)&&D.reciters.some(r=>r.excerpts.some(x=>Array.isArray(x.translations[phoneLanguage])&&x.translations[phoneLanguage].length));
+ return hasTranslation?phoneLanguage:"en";
+})();
+const S={lang:initialLanguage,t:0,timer:null,audio:null};
+const el=(h)=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
+// ===== APP LOGO (placeholder mark, no text: replace this one string to swap the logo) =====
+const LOGO=`<svg class="alogo" viewBox="0 0 200 200" aria-label="logo"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e2b550"/><stop offset="1" stop-color="#9a6c1c"/></linearGradient>
+<radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1b5a8a"/><stop offset="1" stop-color="#0a1f3d"/></radialGradient></defs>
+<circle cx="100" cy="100" r="94" fill="url(#core)" class="lg-disc"/>
+<circle cx="100" cy="100" r="94" fill="none" stroke="url(#gold)" stroke-width="3.5" class="lg-ring" pathLength="100"/>
+<circle cx="100" cy="100" r="86" fill="none" stroke="url(#gold)" stroke-width="1" stroke-dasharray="1 4" opacity=".7" class="lg-dots"/>
+<g class="lg-spin"><rect x="46" y="46" width="108" height="108" fill="none" stroke="url(#gold)" stroke-width="2.6" class="lg-sq" pathLength="100"/><rect x="46" y="46" width="108" height="108" fill="none" stroke="url(#gold)" stroke-width="2.6" transform="rotate(45 100 100)" class="lg-sq" pathLength="100"/></g>
+<g class="lg-spin2" fill="url(#gold)">${[0,45,90,135,180,225,270,315].map(d=>`<path d="M100 18l5 9-5 9-5-9z" transform="rotate(${d} 100 100)"/>`).join("")}</g>
+<circle cx="100" cy="100" r="30" fill="none" stroke="url(#gold)" stroke-width="1.6" class="lg-in"/>
+<g class="lg-core"><path d="M108 78a24 24 0 1 0 0 44 19 19 0 1 1 0-44z" fill="url(#gold)"/><path d="M116 92l3.2 6.6 7.2 1-5.2 5 1.3 7.2-6.5-3.5-6.5 3.5 1.3-7.2-5.2-5 7.2-1z" fill="url(#gold)" transform="translate(4 -2) scale(.9)"/></g>
+</svg>`;
+const themes={
+ tablawi:{c:["#f3c46b","#c9772b","#4a2410"],dot:"#d9962f"},
+ basit:{c:["#0a1330","#14275c","#05070f"],dot:"#14275c"},
+ minshawi:{c:["#e8f3dc","#a9d3a0","#3c7a55"],dot:"#3c7a55"},
+ ismail:{c:["#124e48","#0a2a2c","#05151a"],dot:"#2f9a78"},
+ bahtimi:{c:["#46306e","#1c1840","#0c0a1c"],dot:"#9a6ab0"},
+ fashni:{c:["#8c4032","#3a1c16","#1a0a0a"],dot:"#d98a4a"}};
+function clear(){stop();app.innerHTML=""}
+function top(title,back){return `<div class="top">${back?`<button class="back" data-back>‹</button>`:""}<h1>${title}</h1></div>`}
+function splash(){clear();const s=el(`<div class="screen splash"><div class="splogo">${LOGO}</div><h1 style="font-size:34px">${D.appName}</h1><div style="opacity:.8">${D.appNameEn}</div><button class="cta">ابدأ · Start</button></div>`);
+ s.querySelector(".cta").onclick=live;app.append(s);
+ S.timer=setTimeout(live,3000)} // logo animation plays, then straight into the live channel
+function dur(x){const[m,s]=x.duration.split(":").map(Number);return m*60+s}
+function stop(){clearInterval(S.timer);S.timer=null;if(S.audio){S.audio.pause();S.audio=null}}
+const ORN=`<svg viewBox="0 0 400 34" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="#5a4526" stroke-width="1.6" stroke-linecap="round"><path d="M8 17H150"/><path d="M392 17H250"/><path d="M150 17c10 0 14-9 24-9 8 0 10 7 4 9-6 2-8-5-2-6"/><path d="M250 17c-10 0-14-9-24-9-8 0-10 7-4 9 6 2 8-5 2-6"/><path d="M150 17c10 0 14 9 24 9 8 0 10-7 4-9-6-2-8 5-2 6"/><path d="M250 17c-10 0-14 9-24 9-8 0-10-7-4-9 6-2 8 5 2 6"/><path d="M22 12c14 0 14 10 28 10M22 22c14 0 14-10 28-10" opacity=".7"/><path d="M378 12c-14 0-14 10-28 10M378 22c-14 0-14-10-28-10" opacity=".7"/></g><path d="M200 4l12 13-12 13-12-13z" fill="#8a6a2f" stroke="#4a3818" stroke-width="1.2"/><path d="M200 10l6 7-6 7-6-7z" fill="#f1d58a"/><circle cx="8" cy="17" r="2.5" fill="#8a6a2f"/><circle cx="392" cy="17" r="2.5" fill="#8a6a2f"/></svg>`;
+const bgUrl=id=>`assets/bg_${(themes[id]?id:"basit")}.jpg`;
+function stageHTML(opts){return `<div class="bg"></div><div class="vig"></div>
+ <div class="hd">${opts.root?"":`<button class="back" data-back>‹</button>`}<div class="splate"><b id="sur"></b><small class="sur-en" id="sur-en"></small><small id="sub"></small></div>${opts.sched?`<button class="back sm" data-sched>🗓</button>`:`<div class="mark" title="Logo placeholder">${LOGO}</div>`}</div>
+ <div class="mid"><div class="orn">${ORN}</div><div class="band"><div class="ar2" id="arv"></div></div><div class="orn flip">${ORN}</div><div class="trl" id="trv"></div></div>
+ 
+ <div class="rplate" id="rb"></div>
+ <div class="foot"><div class="note" id="note"></div><div class="lang" id="lg"></div>${opts.live?`<div class="lt"><span class="badge" id="badge"></span></div>`:""}<div class="bar"><i></i></div>${opts.live?`<button class="cta listen" id="listen">▶ استمع الآن · Listen</button><div class="nextup" id="nx"></div>`:""}</div>`}
+function setVerse(s,ar,tr,i,v0){const a=s.querySelector("#arv"),t=s.querySelector("#trv"),v=ar[i]||"",n=(v0||1)+i,d=String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]);a.textContent="";let bs="",rest=v;{const w=v.split(" "),nz=x=>x.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[\u0671\u0622\u0623\u0625]/g,"\u0627");if(w.length>4&&nz(w.slice(0,4).join(" "))==="\u0628\u0633\u0645 \u0627\u0644\u0644\u0647 \u0627\u0644\u0631\u062d\u0645\u0646 \u0627\u0644\u0631\u062d\u064a\u0645"){bs=w.slice(0,4).join(" ");rest=w.slice(4).join(" ")}}if(bs){const b=document.createElement("span");b.className="bsm";b.textContent=bs;a.append(b)}a.append(document.createTextNode(rest));a.className="ar2 "+(rest.length>70?"xl":rest.length>40?"l":"");const mark=document.createElement("span");mark.className="verse-mark";mark.textContent=" ﴿"+d+"﴾";a.append(mark);t.textContent=n+". "+(tr[i]||"");const c=s.querySelector("#source-credit");if(c)c.innerHTML=creditHTML();s.querySelector(".band").classList.remove("pulse");void s.querySelector(".band").offsetWidth;s.querySelector(".band").classList.add("pulse")}function creditHTML(){const L=(D.languages.find(l=>l.code===S.lang)||D.languages[0]),T=(D.sources||{})[L.code]||(D.sources||{}).en;
+ return T?'<div>Translation ('+L.name+'): '+T.name+'</div>':''}
+function plate(r){return `<small>القارئ</small><b>${r.nameAr}</b><em>Sheikh ${r.nameEn}</em>`}
+
+// ---------- Live channel: continuous broadcast, computed from the phone clock + date (no server) ----------
+const q=new URLSearchParams((location.hash.split("&").slice(1)).join("&"));
+const simNow=q.get("now"), simDay=q.get("day"); // test only: #live&now=12:00:10&day=20000
+const t2s=t=>{const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)};
+const fmtT=s=>{s=((s%86400)+86400)%86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")};
+const fmtC=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(c).padStart(2,"0")};
+const _t0=Date.now();
+const nowSec=()=>{if(simNow)return t2s(simNow)+(Date.now()-_t0)/1000;const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000};
+const dayNum=()=>{if(simDay)return +simDay;const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Each day: reciters always rotate in the same order; each reciter's pool is reshuffled from the date.
+let planCache={d:null,p:null};
+function dayPlan(d){if(planCache.d===d)return planCache.p;
+ const R=D.reciters.filter(r=>r.excerpts.length),perms=R.map((r,ri)=>shuffle(r.excerpts.map((_,i)=>i),d*131+ri*17+7)),p=[];let t=0,k=0;
+ while(t<86400){const ri=k%R.length,r=R[ri],n=Math.floor(k/R.length),x=r.excerpts[perms[ri][n%r.excerpts.length]];p.push({start:t,len:x.sec,r,x});t+=x.sec;k++}
+ planCache={d,p};return p}
+let DEMO_T=0;
+function liveState(n,d){const dc=q.get('clip');if(dc){let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===dc){r0=r;x0=x}}));const c={start:0,len:x0.sec,r:r0,x:x0,off:DEMO_T};return{cur:c,next:{...c,start:x0.sec,wait:x0.sec-DEMO_T},L:[c],i:0}}
+ d=d==null?dayNum():d;const L=dayPlan(d);let i=L.findIndex(it=>n>=it.start&&n<it.start+it.len);if(i<0)i=L.length-1;
+ const cur={...L[i],off:Math.max(0,n-L[i].start)};let nx=L[i+1];let wait;
+ if(nx)wait=nx.start-n;else{nx=dayPlan(d+1)[0];wait=86400-n}
+ return{cur,next:{...nx,wait},L,i}}
+function schedule(){clear();const n=nowSec(),st=liveState(n);
+ const s=el(`<div class="screen light">${top("الجدول · Schedule",1)}<p class="sub">بث متواصل، يتجدد كل يوم حسب ساعة الموبايل · Continuous, new order every day</p></div>`);
+ st.L.slice(st.i,st.i+9).forEach((it,j)=>{
+  s.append(el(`<div class="item"><span class="grow"><b>${fmtT(it.start)} · ${it.r.nameAr}</b><small>${it.x.surahAr} · ${it.x.verses} · ${fmtC(it.len)}</small></span>${j===0?'<span class="onair">● مباشر</span>':j===1?'<span class="tick">التالي</span>':""}</div>`))});
+ s.querySelector("[data-back]").onclick=live;app.append(s)}
+function fit(s){const a=s.querySelector("#arv"),t=s.querySelector("#trv"),mid=s.querySelector(".mid");if(!mid)return;
+ if(window.ResizeObserver&&!mid._ro){let lh=mid.clientHeight,lw=mid.clientWidth;mid._ro=new ResizeObserver(()=>{if(mid.clientHeight!==lh||mid.clientWidth!==lw){lh=mid.clientHeight;lw=mid.clientWidth;fit(s)}});mid._ro.observe(mid)}
+ const arBase=a.classList.contains("xl")?22:a.classList.contains("l")?26:31;let af=arBase,tf=15.5;
+ a.style.fontSize=af+"px";t.style.fontSize=tf+"px";
+ const over=()=>mid.scrollHeight>mid.clientHeight+1||t.scrollHeight>t.clientHeight+1;
+ let g=0;while(over()&&g++<80){const ra=af/arBase,rt=tf/15.5;if((ra>=rt&&af>12)||tf<=8){if(af>12)af-=1;else break}else tf-=.5;a.style.fontSize=af+"px";t.style.fontSize=tf+"px"}}
+window.addEventListener("resize",()=>{const s=document.querySelector(".stage");s&&fit(s)});document.fonts&&document.fonts.ready.then(()=>{const s=document.querySelector(".stage");s&&fit(s)});
+function live(){clear();
+ const s=el(`<div class="screen player stage">${stageHTML({live:1,sched:1,root:1})}</div>`);app.append(s);
+ s.querySelector("[data-sched]").onclick=schedule;
+ const $=id=>s.querySelector("#"+id),bar=s.querySelector(".bar i");
+ let key=null,cur=-1,wantSound=(localStorage.getItem("want")==="1"),errMsg="",lastTick=0,lastRetry=0,AR=[],TR=[],CUES=[],V0=1,pre=null,preKey=null;
+ const dbgBox=document.createElement("div");dbgBox.style.cssText="position:absolute;z-index:9;left:3px;bottom:1px;font:7px/1.15 monospace;color:#fff;opacity:.65;pointer-events:none;direction:ltr;text-align:left;text-shadow:0 0 2px #000;max-width:96%;white-space:pre-wrap";dbgBox.style.display="none";s.append(dbgBox);
+ let DL=[];try{DL=JSON.parse(localStorage.getItem("dbg")||"[]")}catch(e){}
+ const hh=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")};
+ const dbg=m=>{DL.push(hh()+" "+m);if(DL.length>40)DL=DL.slice(-40);try{localStorage.setItem("dbg",JSON.stringify(DL))}catch(e){}dbgBox.textContent=DL.slice(-6).join("\n")};
+ dbg("launch build7 want="+wantSound);let lastPlay=Date.now(),taps=0,tapT=0;const playingNow=()=>{try{return !A.paused&&!A.ended&&A.readyState>=3&&A.currentTime>0}catch(e){return false}};document.addEventListener("visibilitychange",()=>dbg("page "+document.visibilityState));
+ const mk=()=>{const e=new Audio();e.preload="auto";["stalled","waiting","error","ended","pause","playing","emptied","abort"].forEach(n=>e.addEventListener(n,()=>{if(e!==A&&n!=="error")return;const f=(e.src||"").split("/").pop();dbg(n+" "+f+" t="+Math.round(e.currentTime)+(e.error?" code"+e.error.code:""));if(n==="playing")errMsg="";if(n==="error")errMsg="Audio error code "+(e.error?e.error.code:"?")+" "+f+" ready="+e.readyState+" net="+e.networkState;if(n==="ended"&&e===A)tick()}));e.addEventListener("timeupdate",()=>{if(e===A&&Date.now()-lastTick>400)tick()});return e};
+ let A=mk();S.audio=A;
+ const lsel=()=>D.languages.map(l=>`<option value="${l.code}" ${l.code===S.lang?"selected":""}>${l.name}</option>`).join("");
+ function verseIdx(c,tp){let i=c.x.cues[0][1];for(const cu of c.x.cues){if(tp>=cu[0])i=cu[1];else break}return i}
+ function loadClip(c){if(pre&&pre.src&&pre.src.endsWith(c.x.audio)&&!pre.error){const old=A;A=pre;pre=null;preKey=null;S.audio=A;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}dbg("swap preloaded "+c.x.audio)}else{A.src=c.x.audio;dbg("load "+c.x.audio)}
+  const go=()=>{try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}if(wantSound)A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})};
+  A.readyState>=1?go():A.addEventListener("loadedmetadata",go,{once:true});A.load&&0}
+ function render(st){const c=st.cur,k=c.start+"|"+c.r.id+"|"+c.x.id+"|"+S.lang;
+  if(k!==key){const changed=key!==null;key=k;cur=-1;
+   TR=c.x.translations[S.lang]||c.x.translations.en||[];AR=c.x.arabic;V0=c.x.v0;
+   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;
+   $("sur").textContent="سورة "+c.x.surahAr;$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;
+   $("rb").innerHTML=plate(c.r);
+   $("lg").innerHTML=`<select id="lsel">${lsel()}</select>`;$("lg").querySelector("select").onchange=e=>{S.lang=e.target.value;localStorage.setItem("lang",S.lang)};
+   if(!A.src||!A.src.endsWith(c.x.audio)){loadClip(c)}
+   if(changed){const rp=$("rb");rp.classList.remove("swap");void rp.offsetWidth;rp.classList.add("swap")}}
+  const f=c.off/c.len;bar.style.width=(f*100)+"%";
+  const tp=(wantSound&&!A.paused&&A.readyState>1)?A.currentTime:c.off;
+  if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
+  if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
+  if(wantSound&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}const i=verseIdx(c,tp);if(i!==cur){cur=i;setVerse(s,AR,TR,i,V0);fit(s)}
+  $("badge").innerHTML=`<span class="onair">● مباشر</span> ${fmtC(c.len-c.off)}`;
+  const pl=playingNow();if(pl)lastPlay=Date.now();const idle=!pl&&Date.now()-lastPlay>2500;$("note").textContent=idle?"اضغط للاستماع من اللحظة الحالية":"";
+  $("listen").style.display=idle?"":"none";
+  $("nx").innerHTML=`التالي: ${fmtT(st.next.start)} · ${st.next.r.nameAr} · ${st.next.x.surahAr} <b>(بعد ${fmtC(st.next.wait)})</b>`;
+  if(st.next.wait<25&&preKey!==st.next.x.id){preKey=st.next.x.id;if(pre){try{pre.removeAttribute("src");pre.load()}catch(e){}}pre=mk();pre.src=st.next.x.audio}}
+ A.addEventListener("playing",()=>{errMsg=""});window.__tapStart=()=>{if(!playingNow())$("listen").onclick()};if(!window.__tapBound){window.__tapBound=1;document.addEventListener("pointerdown",()=>{if(window.__tapStart)window.__tapStart()},true)}s.querySelector(".hd").addEventListener("click",e=>{if(e.target.closest("button"))return;const n=Date.now();taps=(n-tapT<2500)?taps+1:1;tapT=n;if(taps>=5){taps=0;dbgBox.style.display=dbgBox.style.display==="none"?"block":"none"}});$("listen").onclick=()=>{wantSound=true;localStorage.setItem("want","1");const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio))loadClip(st.cur);else{try{A.currentTime=st.cur.off}catch(e){}A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}};
+ window.__live={liveState,nowSec,dayNum,dayPlan};window.__setT=t=>{DEMO_T=t;render(liveState(0))};
+ const tick=()=>{const n=Date.now();if(lastTick&&n-lastTick>2500)dbg("tick gap "+((n-lastTick)/1000).toFixed(1)+"s");lastTick=n;render(liveState(nowSec()))};tick();S.timer=setInterval(tick,500)}
+
+const h=location.hash;
+if(h.startsWith("#live"))live();else if(h.startsWith("#schedule"))schedule();else splash();
+})();
