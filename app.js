@@ -123,11 +123,11 @@ function live(){clear();
  A.addEventListener("playing",()=>{errMsg=""});window.__tapStart=()=>{if(!playingNow())$("listen").onclick()};if(!window.__tapBound){window.__tapBound=1;document.addEventListener("pointerdown",()=>{if(window.__tapStart)window.__tapStart()},true)}s.querySelector(".hd").addEventListener("click",e=>{if(e.target.closest("button"))return;const n=Date.now();taps=(n-tapT<2500)?taps+1:1;tapT=n;if(taps>=5){taps=0;dbgBox.style.display=dbgBox.style.display==="none"?"block":"none"}});$("listen").onclick=()=>{wantSound=true;localStorage.setItem("want","1");const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio))loadClip(st.cur);else{try{A.currentTime=st.cur.off}catch(e){}A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}};
  window.__live={liveState,nowSec,dayNum,dayPlan};window.__setT=t=>{DEMO_T=t;render(liveState(0))};
 window.__rrHold=false;
-window.__rrPause=()=>{window.__rrHold=true;try{if(A&&!A.paused)A.pause()}catch(e){}};
-window.__rrResume=()=>{window.__rrHold=false;try{if(!wantSound)return;const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio)){loadClip(st.cur)}else{try{A.currentTime=Math.min(st.cur.off,(A.duration||1e9)-0.3)}catch(e){}A.play().catch(()=>{})}}catch(e){}};
+window.__rrPause=(u)=>{window.__rrHold=true;window.__rrUser=!!u;try{if(A&&!A.paused)A.pause()}catch(e){}};
+window.__rrResume=()=>{window.__rrHold=false;window.__rrUser=false;try{if(!wantSound)return;const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio)){loadClip(st.cur)}else{try{A.currentTime=Math.min(st.cur.off,(A.duration||1e9)-0.3)}catch(e){}A.play().catch(()=>{})}}catch(e){}};
 window.__rrN=0;window.__rrDelay=[5000,20000,60000];
 window.__rrGo=()=>{try{if(!wantSound)return;const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio)){window.__rrHold=false;loadClip(st.cur)}else{try{A.currentTime=Math.min(st.cur.off,(A.duration||1e9)-0.3)}catch(e){}A.play().then(()=>{window.__rrHold=false}).catch(()=>{if(window.__rrN<3){setTimeout(window.__rrGo,window.__rrDelay[window.__rrN++])}})}}catch(e){}};
-document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="visible"&&window.__rrHold&&wantSound)window.__rrResume()}catch(e){}},true);
+document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="visible"&&window.__rrHold&&!window.__rrUser&&wantSound)window.__rrResume()}catch(e){}},true);
 
 
  const tick=()=>{const n=Date.now();if(lastTick&&n-lastTick>2500)dbg("tick gap "+((n-lastTick)/1000).toFixed(1)+"s");lastTick=n;render(liveState(nowSec()))};tick();S.timer=setInterval(tick,500)}
