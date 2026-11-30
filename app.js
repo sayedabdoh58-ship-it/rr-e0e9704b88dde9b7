@@ -209,6 +209,11 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   if(z>0){ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--}
   else{ch[1].t=ch[0].t.trim()+" "+ch[1].t;ch[1].w0=ch[0].w0;ch.splice(0,1);z--}
  }
+ for(let z=0;z<ch.length-1;z++){
+  const a3=ch[z].t.trim().split(/\s+/),b3=ch[z+1].t.trim().split(/\s+/);
+  if(a3.length>=2&&/^word$/i.test(a3[a3.length-1])&&b3.length>2&&/^of$/i.test(b3[0])&&/^truth/i.test(b3[1])){
+   ch[z].t=a3.join(" ")+" "+b3.slice(0,2).join(" ")+" ";ch[z].w1+=2;ch[z+1].t=b3.slice(2).join(" ")+" ";ch[z+1].w0+=2}
+ }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
