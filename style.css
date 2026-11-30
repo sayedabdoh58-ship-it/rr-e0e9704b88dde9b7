@@ -129,3 +129,5 @@ h1{font-size:22px;margin:0}
 .verse-mark{color:inherit}
 
 .source-credit .cr-fine{margin-top:4px;font-size:8px;opacity:.7}
+
+.ph{border-radius:.25em;transition:background-color .35s}.ph.on{background-color:rgba(0,0,0,.42);box-shadow:0 0 0 .14em rgba(0,0,0,.42)}
