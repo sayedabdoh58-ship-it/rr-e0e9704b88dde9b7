@@ -98,12 +98,52 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
  segs.forEach(([a,b],si)=>{const words=W.slice(a,b);if(!words.length)return;
   if(words.length<=6){ch.push({t:words.join(" ")+" ",si,w0:a,w1:b,sa:a,sb:b});return}
   let j2=0;while(j2<words.length){let e=j2+1;
-   while(e<words.length){const cur=e-j2;const nw=words[e].toLowerCase().replace(/[^a-z]/g,"");if(cur>=2&&BR.has(nw))break;if(cur>=3&&/,$/.test(words[e-1])&&/^["\u201C]?O$/.test(words[e-2]))break;if(cur>=5)break;e++}
+   while(e<words.length){const cur=e-j2;const nw=words[e].toLowerCase().replace(/[^a-z]/g,"");if(cur>=2&&BR.has(nw))break;if(cur>=2&&nw==="the"&&/^son/i.test((words[e+1]||"").replace(/[^a-z]/gi,"")))break;if(cur>=2&&words[e-1]==="-")break;if(cur>=3&&/,$/.test(words[e-1])&&/^["\u201C]?O$/.test(words[e-2]))break;if(cur>=5)break;e++}
    ch.push({t:words.slice(j2,e).join(" ")+" ",si,w0:a+j2,w1:a+e,sa:a,sb:b});j2=e}});
  for(let z=0;z<ch.length;z++){
   const ws=ch[z].t.trim().split(/\s+/).filter(Boolean);
-  let cut=-1;for(let u=0;u<ws.length-1;u++){if(/[.?!]["\u201D]$/.test(ws[u])){cut=u+1;break}}
+  let cut=-1;for(let u=0;u<ws.length-1;u++){if(/[.?!]["\u201D]?$/.test(ws[u])){cut=u+1;break}}
   if(cut>0){const o=ch[z],n2={t:ws.slice(cut).join(" ")+" ",si:o.si,w0:o.w0+cut,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w0+cut;ch.splice(z+1,0,n2)}
+ }
+ for(let z=1;z<ch.length;z++){
+  if(ch[z].si!==ch[z-1].si)continue;
+  const pw2=ch[z-1].t.trim().split(/\s+/);const lwr=pw2[pw2.length-1];const lw=lwr.toLowerCase().replace(/[^a-z]/g,"");
+  const nw2=ch[z].t.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g,"");
+  if(["she","he","they","we","i","you"].includes(lw)&&["said","says","say","replied","called","answered"].includes(nw2)&&!/[.,;:!?]["\u201D\u2019']?$/.test(lwr)){
+   if(pw2.length===1){ch[z].t=lwr+" "+ch[z].t;ch[z].w0=ch[z-1].w0;ch.splice(z-1,1);z--}
+   else{ch[z-1].t=pw2.slice(0,-1).join(" ")+" ";ch[z-1].w1-=1;ch[z].t=lwr+" "+ch[z].t;ch[z].w0-=1}}
+ }
+ for(let z=0;z<ch.length;z++){
+  const ws2=ch[z].t.trim().split(/\s+/).filter(Boolean);let u2=-1;
+  for(let u=1;u<ws2.length-1;u++){if(/^(say|said|says)[,:]?$/i.test(ws2[u])&&/^["\u201C\u2018']/.test(ws2[u+1])){u2=u;break}}
+  if(u2>0){const o=ch[z],n2={t:ws2.slice(u2).join(" ")+" ",si:o.si,w0:o.w0+u2,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws2.slice(0,u2).join(" ")+" ";o.w1=o.w0+u2;ch.splice(z+1,0,n2)}
+ }
+ for(let z=0;z<ch.length-1;z++){
+  const ws2=ch[z].t.trim().split(/\s+/).filter(Boolean);
+  if(ws2.length>3||!/^(say|said|says)[,:]?$/i.test(ws2[0])||NB[ch[z].w1]-NB[ch[z].w0]>3)continue;
+  if(ws2.length+ch[z+1].t.trim().split(/\s+/).length>7)continue;
+  ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
+ }
+ for(let z=0;z<ch.length-1;z++){
+  const pw3=ch[z].t.trim().split(/\s+/);const lw3=pw3[pw3.length-1];
+  if(!/^(say|said|says|saying)[,:]?$/i.test(lw3))continue;
+  if(pw3.length===1){ch[z+1].t=lw3+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--}
+  else{ch[z].t=pw3.slice(0,-1).join(" ")+" ";ch[z].w1-=1;ch[z+1].t=lw3+" "+ch[z+1].t;ch[z+1].w0-=1}
+ }
+ for(let z=0;z<ch.length-1;z++){
+  if(ch[z].si!==ch[z+1].si)continue;
+  if(NB[ch[z].w1]-NB[ch[z].w0]!==1)continue;
+  if(!/^["\u201C\u2018']/.test(ch[z].t.trim()))continue;
+  const cw=ch[z].t.trim().split(/\s+/).length+ch[z+1].t.trim().split(/\s+/).length;if(cw>7)continue;
+  ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
+ }
+ for(let z=1;z<ch.length-1;z++){
+  if(ch[z].si!==ch[z-1].si||ch[z].si!==ch[z+1].si)continue;
+  if(NB[ch[z].w1]-NB[ch[z].w0]>1)continue;
+  if(!/[.!?;\u061F\u061B]["\u201D]?\s*$/.test(ch[z-1].t))continue;
+  if(/[.!?]["\u201D]?\s*$/.test(ch[z].t))continue;
+  const cw=ch[z].t.trim().split(/\s+/).length+ch[z+1].t.trim().split(/\s+/).length;if(cw>7)continue;
+  ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
  }
  for(let z=1;z<ch.length;z++){
   if(ch[z].si!==ch[z-1].si)continue;
@@ -132,6 +172,33 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   if(z>0){ch[z-1].t=ch[z-1].t.replace(/\s+$/,"")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--}
   else{ch[1].t=ch[0].t.trim()+ch[1].t;ch[1].w0=ch[0].w0;ch.splice(0,1);z--}
  }
+ for(let z=0;z<ch.length-1;z++){
+  const pw3=ch[z].t.trim().split(/\s+/);const lw3=pw3[pw3.length-1];
+  if(!/^(say|said|says|saying)[,:]?$/i.test(lw3))continue;
+  if(pw3.length===1){ch[z+1].t=lw3+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--}
+  else{ch[z].t=pw3.slice(0,-1).join(" ")+" ";ch[z].w1-=1;ch[z+1].t=lw3+" "+ch[z+1].t;ch[z+1].w0-=1}
+ }
+ for(let z=0;z<ch.length;z++){
+  const ws2=ch[z].t.trim().split(/\s+/).filter(Boolean);let u2=-1;
+  for(let u=1;u<ws2.length-1;u++){if(/^(say|said|says)[,:]?$/i.test(ws2[u])&&/^["\u201C\u2018']/.test(ws2[u+1])){u2=u;break}}
+  if(u2>0){const o=ch[z],n2={t:ws2.slice(u2).join(" ")+" ",si:o.si,w0:o.w0+u2,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws2.slice(0,u2).join(" ")+" ";o.w1=o.w0+u2;ch.splice(z+1,0,n2)}
+ }
+ for(let z=0;z<ch.length-1;z++){
+  const ws2=ch[z].t.trim().split(/\s+/).filter(Boolean);
+  if(ws2.length>3||!/^(say|said|says)[,:]?$/i.test(ws2[0])||NB[ch[z].w1]-NB[ch[z].w0]>3)continue;
+  if(ws2.length+ch[z+1].t.trim().split(/\s+/).length>7)continue;
+  ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
+ }
+ for(let z=0;z<ch.length-1;z++){
+  const ws3=ch[z].t.trim().split(/\s+/).filter(Boolean);const n3=ws3.length;
+  if(n3>2&&ws3[n3-2].toLowerCase()==="the"&&/^son/i.test(ws3[n3-1])){
+   ch[z].t=ws3.slice(0,n3-2).join(" ")+" ";ch[z].w1-=2;ch[z+1].t=ws3.slice(n3-2).join(" ")+" "+ch[z+1].t;ch[z+1].w0-=2}
+ }
+ for(let z=0;z<ch.length;z++){
+  const ws3=ch[z].t.trim().split(/\s+/).filter(Boolean);let c3=-1;
+  for(let u=2;u<ws3.length;u++){if(ws3[u-1]==="-"){c3=u;break}}
+  if(c3>0){const o=ch[z],n2={t:ws3.slice(c3).join(" ")+" ",si:o.si,w0:o.w0+c3,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws3.slice(0,c3).join(" ")+" ";o.w1=o.w0+c3;ch.splice(z+1,0,n2)}
+ }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
@@ -141,6 +208,7 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
  let tot=0,BRO=false;const cum=[],els=[];
  ch.forEach(o=>{
   const parts=[];{let cur="",cb=BRO;for(const chx of o.t){if(chx==="["&&!cb){if(cur)parts.push([cur,cb]);cur="[";cb=true}else if(chx==="]"&&cb){cur+="]";parts.push([cur,true]);cur="";cb=false}else cur+=chx}if(cur)parts.push([cur,cb]);BRO=cb}
+  parts.forEach((pc,pi)=>{if(pi>0&&!pc[1]&&parts[pi-1][1]&&!/[\p{L}\p{N}]/u.test(pc[0]))pc[1]=true});
   const arr=[];
   parts.forEach(pc=>{const e=document.createElement("span");e.className="ph";e.textContent=pc[0];if(pc[1])e.dataset.br="1";t.append(e);arr.push(e)});
   tot+=NB[o.w1]-NB[o.w0];
