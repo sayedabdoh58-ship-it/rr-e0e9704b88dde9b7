@@ -191,7 +191,7 @@ function live(){clear();
   if(k!==key){const changed=key!==null;key=k;cur=-1;
    TR=c.x.translations[S.lang]||c.x.translations.en||[];AR=c.x.arabic;V0=c.x.v0;window.__META=c.x.meta||null;
    s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;
-   $("sur").textContent="سورة "+c.x.surahAr;$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;
+   $("sur").textContent="سورة "+c.x.surahAr;$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;try{if(window.RR&&window.RR.nowPlaying)window.RR.nowPlaying("سورة "+c.x.surahAr+" — "+c.r.nameAr,c.r.nameAr+" · "+c.x.surahEn)}catch(x){}
    $("rb").innerHTML=plate(c.r);
    $("lg").innerHTML=`<select id="lsel">${lsel()}</select>`;$("lg").querySelector("select").onchange=e=>{S.lang=e.target.value;localStorage.setItem("lang",S.lang)};
    if(!A.src||!A.src.endsWith(c.x.audio)){loadClip(c)}
