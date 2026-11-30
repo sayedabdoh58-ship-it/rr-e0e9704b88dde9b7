@@ -99,6 +99,11 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   let j2=0;while(j2<words.length){let e=j2+1;
    while(e<words.length){const cur=e-j2;const nw=words[e].toLowerCase().replace(/[^a-z]/g,"");if(cur>=2&&BR.has(nw))break;if(cur>=5)break;e++}
    ch.push({t:words.slice(j2,e).join(" ")+" ",si,w0:a+j2,w1:a+e,sa:a,sb:b});j2=e}});
+ for(let z=0;z<ch.length;z++){
+  const ws=ch[z].t.trim().split(/\s+/).filter(Boolean);
+  let cut=-1;for(let u=0;u<ws.length-1;u++){if(/[.?!]["\u201D]$/.test(ws[u])){cut=u+1;break}}
+  if(cut>0){const o=ch[z],n2={t:ws.slice(cut).join(" ")+" ",si:o.si,w0:o.w0+cut,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w0+cut;ch.splice(z+1,0,n2)}
+ }
  for(let z=1;z<ch.length;z++){
   if(ch[z].si!==ch[z-1].si)continue;
   const fw=(ch[z].t.trim().split(/\s+/)[0]||"").toLowerCase().replace(/[^a-z\u2019']/g,"");
@@ -109,7 +114,7 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   if(ch[z].si!==ch[z-1].si)continue;
   const w1=ch[z].t.trim().split(/\s+/).filter(Boolean);
   if(w1.length!==1)continue;
-  const pe=ch[z-1].t.trim();if(/[.!?\u061F\u061B]$/.test(pe))continue;
+  const pe=ch[z-1].t.trim();if(/[.!?\u061F\u061B]["\u201D]?$/.test(pe))continue;
   if(/^["\u201C\u201D\u2018\u2019'(]/.test(w1[0]))continue;
   ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--;
  }
