@@ -243,6 +243,17 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   else if(a3.length>=4&&/^(say|said|says)[,:]?$/i.test(ch[z+1].t.trim().split(/\s+/)[0])){while(n<a3.length-2&&(/^(and|then)$/i.test(a3[a3.length-1-n])||/^\[[^\]]*\],?$/.test(a3[a3.length-1-n])))n++}
   if(n>0&&n<a3.length){ch[z].t=a3.slice(0,a3.length-n).join(" ")+" ";ch[z].w1-=n;ch[z+1].t=a3.slice(a3.length-n).join(" ")+" "+ch[z+1].t;ch[z+1].w0-=n}
  }
+ // Recheck sentence boundaries after the phrase-joining passes.
+ for(let z=0;z<ch.length;z++){
+  const ws=ch[z].t.trim().split(/\s+/);let cut=-1;
+  for(let j=0;j<ws.length-1;j++){if(/[.?!]["\u201D]?$/.test(ws[j])){cut=j+1;break}}
+  if(cut>0){const o=ch[z];ch.splice(z+1,0,{...o,t:ws.slice(cut).join(" ")+" ",w0:o.w0+cut});o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w0+cut}
+ }
+ for(let z=0;z<ch.length-1;z++){
+  if(/^(He|She|They|We|I|You)$/i.test(ch[z].t.trim())&&/^(said|say|says)[,:]?\s/i.test(ch[z+1].t.trim())){
+   ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
+  }
+ }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
