@@ -92,7 +92,7 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
  const W=(txt||"").trim().split(/\s+/).filter(Boolean);
  if(!W.length){window.__trc={cum:[1],rng:[[0,1]],els:[],on:-1};return}
  const P=arPh(ar);
- const NB=[0];{let ib=false;W.forEach(w=>{const o1=ib;if(w.indexOf("[")>=0)ib=true;const br=o1||ib;if(w.indexOf("]")>=0)ib=false;NB.push(NB[NB.length-1]+(br?0:1))})}
+ const NB=[0];{let ib=false;W.forEach(w=>{const o1=ib;if(w.indexOf("[")>=0)ib=true;const br=o1||ib||!/[\p{L}\p{N}]/u.test(w);if(w.indexOf("]")>=0)ib=false;NB.push(NB[NB.length-1]+(br?0:1))})}
  const segs=engSegs(W,P);
  const ch=[];
  segs.forEach(([a,b],si)=>{const words=W.slice(a,b);if(!words.length)return;
@@ -197,7 +197,17 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
  for(let z=0;z<ch.length;z++){
   const ws3=ch[z].t.trim().split(/\s+/).filter(Boolean);let c3=-1;
   for(let u=2;u<ws3.length;u++){if(ws3[u-1]==="-"){c3=u;break}}
-  if(c3>0){const o=ch[z],n2={t:ws3.slice(c3).join(" ")+" ",si:o.si,w0:o.w0+c3,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws3.slice(0,c3).join(" ")+" ";o.w1=o.w0+c3;ch.splice(z+1,0,n2)}
+  if(c3>0&&NB[ch[z].w0+c3]-NB[ch[z].w0]>0&&NB[ch[z].w1]-NB[ch[z].w0+c3]>0){const o=ch[z],n2={t:ws3.slice(c3).join(" ")+" ",si:o.si,w0:o.w0+c3,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws3.slice(0,c3).join(" ")+" ";o.w1=o.w0+c3;ch.splice(z+1,0,n2)}
+ }
+ for(let z=1;z<ch.length;z++){
+  const t3=ch[z].t.trim();
+  if(/^(is|are) (he|they|it)[!.,]?$/i.test(t3)&&ch[z-1].t.trim().split(/\s+/).length<=5){
+   ch[z-1].t=ch[z-1].t.trim()+" "+t3+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--}
+ }
+ for(let z=0;z<ch.length&&ch.length>1;z++){
+  if(NB[ch[z].w1]-NB[ch[z].w0]>0)continue;
+  if(z>0){ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--}
+  else{ch[1].t=ch[0].t.trim()+" "+ch[1].t;ch[1].w0=ch[0].w0;ch.splice(0,1);z--}
  }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
