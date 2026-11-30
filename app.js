@@ -65,6 +65,12 @@ function buildTr(t,n,txt){t.textContent="";t.append(document.createTextNode(n==n
   const pw=(ch[z-1].t.trim().split(/\s+/).pop()||"").toLowerCase().replace(/[^a-z]/g,"");
   if(PRON.has(fw)&&FUNC.has(pw)){ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch.splice(z,1);z--}
  }
+for(let z=1;z<ch.length;z++){if(!ch[z].h||!ch[z-1].h)continue;
+  const w1=ch[z].t.trim().split(/\s+/).filter(Boolean);
+  if(w1.length!==1)continue;
+  const pe=ch[z-1].t.trim();if(/[.!?\u061F\u061B]$/.test(pe))continue;
+  if(/^["\u201C\u201D\u2018\u2019'(]/.test(w1[0]))continue;
+  ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch.splice(z,1);z--}
  let tot=0;const cum=[],els=[];
  ch.forEach(o=>{const e=document.createElement("span");e.className="ph"+(o.h?"":" phb");e.textContent=o.t;t.append(e);
   if(o.h){tot+=o.t.trim().split(/\s+/).filter(Boolean).length;cum.push(tot);els.push(e)}});
