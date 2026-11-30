@@ -235,6 +235,14 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   if(b3.length<3){ch[z].t=a3[0]+" "+b3.join(" ")+" ";ch[z].w1=ch[z+1].w1;ch.splice(z+1,1);continue}
   ch[z].t=a3[0]+" "+b3[0]+" ";ch[z].w1+=1;ch[z+1].t=b3.slice(1).join(" ")+" ";ch[z+1].w0+=1;
  }
+ for(let z=0;z<ch.length-1;z++){
+  const a3=ch[z].t.trim().split(/\s+/);
+  let n=0;
+  if(a3.length>=3&&/^(say|said|says)[,:]?$/i.test(a3[a3.length-1])){n=1;while(n<a3.length-1&&(/^(and|then)$/i.test(a3[a3.length-1-n])||/^\[[^\]]*\]?,?$/.test(a3[a3.length-1-n])||/^[^\[]*\],?$/.test(a3[a3.length-1-n])))n++}
+  else if(a3.length>=3&&/^about$/i.test(a3[a3.length-1]))n=1;
+  else if(a3.length>=4&&/^(say|said|says)[,:]?$/i.test(ch[z+1].t.trim().split(/\s+/)[0])){while(n<a3.length-2&&(/^(and|then)$/i.test(a3[a3.length-1-n])||/^\[[^\]]*\],?$/.test(a3[a3.length-1-n])))n++}
+  if(n>0&&n<a3.length){ch[z].t=a3.slice(0,a3.length-n).join(" ")+" ";ch[z].w1-=n;ch[z+1].t=a3.slice(a3.length-n).join(" ")+" "+ch[z+1].t;ch[z+1].w0-=n}
+ }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
