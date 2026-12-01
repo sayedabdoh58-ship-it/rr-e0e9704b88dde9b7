@@ -192,3 +192,12 @@ html:not(.owner) [data-sched]{display:none!important}
 .adksw{display:flex;align-items:center;gap:6px;border:1.5px solid rgba(226,181,80,.6);background:none;color:#f3d98b;border-radius:18px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 
 .stage .trl.seg .ph.sg{display:none}
+
+/* app language: English layout */
+.xen .xs,.xen .xov{direction:ltr}
+.xen .xr,.xen .hi{text-align:left}
+.xen .xh,.xen .xoh h2{font-family:system-ui,sans-serif}
+.ae{direction:ltr;text-align:left;font:16px/1.6 system-ui,Arial,sans-serif;color:#f1e8cf;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,181,80,.25)}
+.ht.en{direction:ltr;text-align:left;font:17px/1.65 system-ui,Arial,sans-serif;margin-top:16px;padding-top:14px;border-top:1px solid rgba(226,181,80,.25);flex:none}
+.hi span.en{font-family:system-ui,Arial,sans-serif;font-size:15px;direction:ltr}
+.xen .tph{direction:ltr}
