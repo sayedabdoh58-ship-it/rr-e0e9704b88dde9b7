@@ -111,7 +111,7 @@ h1{font-size:22px;margin:0}
 .stage .mid{position:relative;top:auto;transform:none;flex:1 1 auto;min-height:0;overflow:hidden;justify-content:center;padding:0 0 4px}
 .stage .orn{flex:none;height:24px}
 .stage .band{flex:none;min-height:96px;padding:10px 20px}
-.stage .trl{flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;margin:8px 20px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.stage .trl{flex:0 1 auto;min-height:0;max-height:100%;overflow:hidden;margin:8px 20px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .stage .rplate{position:relative;flex:none;right:auto;bottom:auto;align-self:flex-end;margin:6px 0 8px}
 .stage .foot{position:relative;flex:none;left:auto;right:auto;bottom:auto;padding:0 16px 12px}
 .stage .foot .listen{margin:4px auto 2px;padding:10px 26px}
@@ -178,7 +178,7 @@ html:not(.owner) [data-sched]{display:none!important}
 
 /* layout pass: air around the verse, translation capped (scrolls and follows the highlight) */
 .stage .mid{padding:6px 0 14px}
-.stage .trl{max-height:7.6em;margin:12px 24px 0}
+.stage .trl{max-height:none;margin:12px 24px 0}
 
 /* adhkar */
 .adkb{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:10px;margin:18px 16px 0;padding:11px 14px;border:1.5px solid #e2b550;border-radius:14px;background:rgba(18,15,40,.92);color:#fbe9b4;font:inherit;font-size:17px;font-family:AmiriQuran,serif;direction:rtl;cursor:pointer;text-align:right;box-shadow:0 0 10px rgba(226,181,80,.25)}
