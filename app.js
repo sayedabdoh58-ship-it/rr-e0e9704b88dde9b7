@@ -439,7 +439,7 @@ function live(){clear();
  s.querySelector("[data-sched]").onclick=schedule;xInit(s);
  const $=id=>s.querySelector("#"+id),bar=s.querySelector(".bar i");
  let key=null,cur=-1,wantSound=(localStorage.getItem("want")==="1"),errMsg="",lastTick=0,lastRetry=0,AR=[],TR=[],CUES=[],V0=1,pre=null,preKey=null;
- const dbgBox=document.createElement("div");dbgBox.style.cssText="position:absolute;z-index:9;left:3px;bottom:1px;font:7px/1.15 monospace;color:#fff;opacity:.65;pointer-events:none;direction:ltr;text-align:left;text-shadow:0 0 2px #000;max-width:96%;white-space:pre-wrap";dbgBox.style.display="none";s.append(dbgBox);
+ const dbgBox=document.createElement("div");dbgBox.style.cssText="position:absolute;z-index:9;left:3px;bottom:1px;font:9px/1.2 monospace;color:#fff;opacity:.65;pointer-events:none;direction:ltr;text-align:left;text-shadow:0 0 2px #000;max-width:96%;white-space:pre-wrap";dbgBox.style.display="none";s.append(dbgBox);
  let DL=[];try{DL=JSON.parse(localStorage.getItem("dbg")||"[]")}catch(e){}
  const hh=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")};
  const dbg=m=>{DL.push(hh()+" "+m);if(DL.length>40)DL=DL.slice(-40);try{localStorage.setItem("dbg",JSON.stringify(DL))}catch(e){}dbgBox.textContent=DL.slice(-6).join("\n")};
@@ -462,6 +462,7 @@ function live(){clear();
    if(changed){const rp=$("rb");rp.classList.remove("swap");void rp.offsetWidth;rp.classList.add("swap")}}
   const f=c.off/c.len;bar.style.width=(f*100)+"%";
   const tp=(wantSound&&A.src&&!A.error&&A.readyState>=1)?A.currentTime:c.off;
+  if(dbgBox.style.display!=="none"){try{dbgBox.textContent=DL.slice(-4).join("\n")+"\nclip "+c.x.id+" audio="+A.currentTime.toFixed(1)+" sched="+c.off.toFixed(1)+" hl="+tp.toFixed(1)+" dur="+(A.duration||0).toFixed(1)+" rs="+A.readyState+" paused="+(A.paused?1:0)+" seeking="+(A.seeking?1:0)+" want="+(wantSound?1:0)}catch(e){}}
   if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
   if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
   if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}const i=verseIdx(c,tp);if(i!==cur){cur=i;setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);
