@@ -394,10 +394,10 @@ const UL={
  en:{langName:"English",lang:"Language",extras:"Extras",tafUnder:"Tafsir under the verse",taf:"Tafsir al-Jalalayn",hadith:"Hadith",adkHome:"Morning & evening adhkar",nawawi:"Forty Hadith of an-Nawawi",hadithN:"Hadith ",prev:"Previous",next:"Next",adkM:"Morning adhkar",adkE:"Evening adhkar",morn:"Morning",eve:"Evening",times:"times",pray:"It is now time for ",prayEnd:" prayer",reciter:"Reciter",listen:"Listen now",sched:"Schedule",schedSub:"Continuous broadcast, new order every day by your phone clock",live:"● Live",tap:"Tap to listen from the current moment",nextUp:"Next: ",after:"in "}};
 const PNE={fajr:"Fajr",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"};
 const XBK='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg>';
-const ULG=(()=>{const s=xKV("ul");if(s&&UL[s])return s;const p=String(navigator.language||"").toLowerCase().split(/[-_]/)[0];return UL[p]?p:"en"})();
+let ULG=(()=>{const s=xKV("ul");if(s&&UL[s])return s;const p=String(navigator.language||"").toLowerCase().split(/[-_]/)[0];return UL[p]?p:"en"})();
 const U=k=>(UL[ULG]&&UL[ULG][k])||UL.en[k]||k;
 const xn=n=>ULG==="ar"?String(n).replace(/\d/g,x=>XD[x]):String(n);
-const CH=ULG==="ar"?"‹":"›",BKA=ULG==="ar"?"›":"‹";
+let CH=ULG==="ar"?"‹":"›",BKA=ULG==="ar"?"›":"‹";
 const XMENU='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
 // ---- prayer times (Egyptian General Authority of Survey: Fajr 19.5, Isha 17.5, Asr shadow 1) ----
 function prayerTimes(date,lat,lng){const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R);
@@ -429,12 +429,22 @@ function xInit(s){
   if(M){sn=+String(M.r).split(":")[0];a=M.n;nm=M.s}else{sn=+String(window.__CV||"").split(":")[0];a=(v0||1)+i;nm=(s.querySelector("#sur").textContent||"").replace(/^سورة\s*/,"")}
   const T=window.TAF&&window.TAF[sn];cur={sn,a,name:nm,text:T&&T[a]};if(open)fill();show();setTimeout(place,80)};
  setInterval(place,400);
+ // ---- live language switch (no reload) ----
+ function setUL(v){ULG=v;CH=v==="ar"?"‹":"›";BKA=v==="ar"?"›":"‹";xKV("ul",v);s.classList.toggle("xen",v!=="ar");
+  s.querySelectorAll(".xov").forEach(x=>x.remove());
+  const sm=s.querySelector("#rb small");if(sm)sm.textContent=U("reciter");
+  const ls=s.querySelector("#listen");if(ls)ls.textContent="▶ "+U("listen");
+  const th=pan.querySelector(".tph span");if(th)th.textContent=U("taf");
+  if(adkB.style.display!=="none"&&adkK)adkShow(adkK);
+  try{window.RR&&RR.setLang&&RR.setLang(v)}catch(e){}
+  try{window.__pcheck&&window.__pcheck()}catch(e){}}
+ window.__setUL=setUL;
  // ---- extras sheet ----
  function sheet(){const o=document.createElement("div");o.className="xsheet";const on=xKV("xtaf")!=="0";
-  o.innerHTML=`<div class="xbd"></div><div class="xs"><div class="xh">${U("extras")}</div><button class="xr" data-t><span>${XBK} ${U("tafUnder")}</span><i class="sw ${on?"on":""}"></i></button><button class="xr" data-h><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> ${U("hadith")}</span><b>${CH}</b></button><button class="xr" data-a><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg> ${U("adkHome")}</span><b>${CH}</b></button><button class="xr" data-l><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg> ${U("lang")}</span><b style="font-size:15px">${U("langName")}</b></button></div>`;
+  o.innerHTML=`<div class="xbd"></div><div class="xs"><div class="xh">${U("extras")}</div><button class="xr" data-t><span>${XBK} ${U("tafUnder")}</span><i class="sw ${on?"on":""}"></i></button><button class="xr" data-h><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> ${U("hadith")}</span><b>${CH}</b></button><button class="xr" data-l><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg> ${U("lang")}</span><b style="font-size:15px">${U("langName")}</b></button></div>`;
   s.append(o);const cl=()=>o.remove();o.querySelector(".xbd").onclick=cl;
   o.querySelector("[data-t]").onclick=()=>{const v=xKV("xtaf")!=="0";xKV("xtaf",v?"0":"1");o.querySelector(".sw").classList.toggle("on",!v);show()};
-  o.querySelector("[data-l]").onclick=()=>{const ks=Object.keys(UL);xKV("ul",ks[(ks.indexOf(ULG)+1)%ks.length]);location.reload()};o.querySelector("[data-h]").onclick=()=>{cl();books()};o.querySelector("[data-a]").onclick=()=>{cl();adkList(adkNow())}}
+  o.querySelector("[data-l]").onclick=()=>{const ks=Object.keys(UL);setUL(ks[(ks.indexOf(ULG)+1)%ks.length]);cl();sheet()};o.querySelector("[data-h]").onclick=()=>{cl();books()};0}
  eb.onclick=sheet;
  // ---- hadith ----
  const HX=(t)=>{const pos=[];let p="";for(let k=0;k<t.length;k++){if(!/[\u064B-\u0652\u0670\u0640]/.test(t[k])){p+=t[k];pos.push(k)}}const m=/(?:صلى الله عليه و? ?سلم|رضي الله عنهما?|رضي الله عنه)[\s\-]*(?:يقول|قال|فقال)?\s*:?[\s"«“]*/g;let e=-1,x;while((x=m.exec(p))&&x.index<160)e=x.index+x[0].length;const r=(e>0&&e<p.length?t.slice(pos[e]):t).replace(/^[\s:،"«“]+/,""),w=r.split(/\s+/);return w.slice(0,9).join(" ")+(w.length>9?"…":"")};
