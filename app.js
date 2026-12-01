@@ -253,6 +253,15 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   for(let j=0;j<ws.length-1;j++){if(/[.?!]["\u201D]?$/.test(ws[j])){cut=j+1;break}}
   if(cut>0){const o=ch[z];ch.splice(z+1,0,{...o,t:ws.slice(cut).join(" ")+" ",w0:o.w0+cut});o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w0+cut}
  }
+ // Clause breaks (; :) inside a chunk: words after the break belong to the next phrase and must not light early.
+ for(let z=0;z<ch.length;z++){
+  const ws=ch[z].t.trim().split(/\s+/);let cut=-1;
+  for(let j=0;j<ws.length-1;j++){if(/[;:]["\u201D]?$/.test(ws[j])){cut=j+1;break}}
+  if(cut<=0)continue;
+  const o=ch[z],tail=ws.slice(cut),nx=ch[z+1];
+  if(tail.length<=2&&nx&&nx.si===o.si){nx.t=tail.join(" ")+" "+nx.t;nx.w0=o.w1-tail.length;o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w1-tail.length}
+  else{ch.splice(z+1,0,{...o,t:tail.join(" ")+" ",w0:o.w0+cut});o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w0+cut}
+ }
  for(let z=0;z<ch.length-1;z++){
   if(/^(He|She|They|We|I|You)$/i.test(ch[z].t.trim())&&/^(said|say|says)[,:]?\s/i.test(ch[z+1].t.trim())){
    ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
@@ -420,7 +429,7 @@ function live(){clear();
    if(!A.src||!A.src.endsWith(c.x.audio)){loadClip(c)}
    if(changed){const rp=$("rb");rp.classList.remove("swap");void rp.offsetWidth;rp.classList.add("swap")}}
   const f=c.off/c.len;bar.style.width=(f*100)+"%";
-  const tp=(wantSound&&!A.paused&&A.readyState>1)?A.currentTime:c.off;
+  const tp=(wantSound&&A.src&&!A.error&&A.readyState>=1)?A.currentTime:c.off;
   if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
   if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
   if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}const i=verseIdx(c,tp);if(i!==cur){cur=i;setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);
