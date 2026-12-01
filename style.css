@@ -132,5 +132,7 @@ h1{font-size:22px;margin:0}
 
 .ph{border-radius:.25em;padding:0 .12em;margin:0 -.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.ph.on{background-color:rgba(255,255,255,.42);box-shadow:0 0 0 .16em rgba(255,255,255,.42),0 0 0 .26em rgba(0,0,0,.62)}
 
-#nx{display:none!important}
-.foot .bar{display:none!important}
+html:not(.owner) #nx{display:none!important}
+html:not(.owner) .foot .bar{display:none!important}
+html:not(.owner) [data-sched]{display:none!important}
+.lt{pointer-events:auto}
