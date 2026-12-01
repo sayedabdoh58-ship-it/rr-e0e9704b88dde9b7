@@ -179,3 +179,13 @@ html:not(.owner) [data-sched]{display:none!important}
 /* layout pass: air around the verse, translation capped (scrolls and follows the highlight) */
 .stage .mid{padding:6px 0 14px}
 .stage .trl{max-height:7.6em;margin:12px 24px 0}
+
+/* adhkar */
+.adkb{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:10px;margin:18px 16px 0;padding:11px 14px;border:1.5px solid #e2b550;border-radius:14px;background:rgba(18,15,40,.92);color:#fbe9b4;font:inherit;font-size:17px;font-family:AmiriQuran,serif;direction:rtl;cursor:pointer;text-align:right;box-shadow:0 0 10px rgba(226,181,80,.25)}
+.adkb .adki{display:flex;color:#e2b550}.adkb .adkt{flex:1}.adkb .adkx{font-style:normal;color:#f3d98b;font-size:24px;line-height:1;padding:0 4px}
+.xob.adk{padding:6px 16px 26px}
+.ac{background:rgba(255,255,255,.07);border:1px solid rgba(226,181,80,.28);border-radius:16px;padding:16px 14px 14px;margin:12px 0;text-align:center}
+.ac .at{font-family:AmiriQuran,serif;font-size:21px;line-height:2.1;color:#f7efd9}
+.ac.dn{opacity:.45}
+.acn{margin-top:10px;border:1.5px solid #e2b550;background:none;color:#f3d98b;border-radius:20px;padding:6px 18px;font:inherit;font-size:15px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.acn b{font-size:18px}.acn.dn{border-color:#79c98a;color:#79c98a}

@@ -383,10 +383,10 @@ function xInit(s){
  setInterval(place,400);
  // ---- extras sheet ----
  function sheet(){const o=document.createElement("div");o.className="xsheet";const on=xKV("xtaf")!=="0";
-  o.innerHTML=`<div class="xbd"></div><div class="xs"><div class="xh">إضافات</div><button class="xr" data-t><span>${XBK} التفسير تحت الآية</span><i class="sw ${on?"on":""}"></i></button><button class="xr" data-h><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> الأحاديث</span><b>‹</b></button></div>`;
+  o.innerHTML=`<div class="xbd"></div><div class="xs"><div class="xh">إضافات</div><button class="xr" data-t><span>${XBK} التفسير تحت الآية</span><i class="sw ${on?"on":""}"></i></button><button class="xr" data-h><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> الأحاديث</span><b>‹</b></button><button class="xr" data-a><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg> أذكار الصباح والمساء</span><b>‹</b></button></div>`;
   s.append(o);const cl=()=>o.remove();o.querySelector(".xbd").onclick=cl;
   o.querySelector("[data-t]").onclick=()=>{const v=xKV("xtaf")!=="0";xKV("xtaf",v?"0":"1");o.querySelector(".sw").classList.toggle("on",!v);show()};
-  o.querySelector("[data-h]").onclick=()=>{cl();books()}}
+  o.querySelector("[data-h]").onclick=()=>{cl();books()};o.querySelector("[data-a]").onclick=()=>{cl();adkHome()}}
  eb.onclick=sheet;
  // ---- hadith ----
  const HX=(t)=>{const pos=[];let p="";for(let k=0;k<t.length;k++){if(!/[\u064B-\u0652\u0670\u0640]/.test(t[k])){p+=t[k];pos.push(k)}}const m=/(?:صلى الله عليه و? ?سلم|رضي الله عنهما?|رضي الله عنه)[\s\-]*(?:يقول|قال|فقال)?\s*:?[\s"«“]*/g;let e=-1,x;while((x=m.exec(p))&&x.index<160)e=x.index+x[0].length;const r=(e>0&&e<p.length?t.slice(pos[e]):t).replace(/^[\s:،"«“]+/,""),w=r.split(/\s+/);return w.slice(0,9).join(" ")+(w.length>9?"…":"")};
@@ -401,7 +401,26 @@ function xInit(s){
  const pb=document.createElement("div");pb.className="pbn";pb.style.display="none";pb.innerHTML='<div class="pm"><span class="pt"></span></div>';strip.append(pb);let pk=null,shown=false;
  const hideP=()=>{pb.style.display="none";shown=false};
  function pcheck(){const f=window.__pray,n=f?{k:f,t:Date.now(),day:"demo"}:prayerNow(new Date());if(!n){hideP();pk=null;return}pk=f?null:n.day+n.k;if(!shown){pb.querySelector(".pt").textContent="حان الآن موعد صلاة "+PN[n.k];pb.style.display="flex";shown=true}}
- pcheck();setInterval(pcheck,4000);window.__pcheck=pcheck}
+ pcheck();setInterval(pcheck,4000);window.__pcheck=pcheck;
+ // ---- adhkar: morning / evening (extras entry + once-per-window banner) ----
+ const ADKI={m:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',e:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'};
+ const ADKN={m:"أذكار الصباح",e:"أذكار المساء"};
+ function adkHome(){const o=ov("أذكار الصباح والمساء");const b=o.querySelector(".xob");b.innerHTML=`<button class="xr bk" data-k="m"><span>${ADKI.m} أذكار الصباح</span><b>‹</b></button><button class="xr bk" data-k="e"><span>${ADKI.e} أذكار المساء</span><b>‹</b></button>`;b.onclick=ev=>{const x=ev.target.closest("[data-k]");if(x)adkList(x.dataset.k)}}
+ function adkList(k){const o=ov(ADKN[k],()=>o.remove());const L=(window.ADK&&window.ADK[k])||[];const b=o.querySelector(".xob");b.classList.add("adk");
+  b.innerHTML=L.map((x,i)=>`<div class="ac" data-i="${i}"><div class="at">${x.t}</div>${x.n>1?`<button class="acn" data-n="${x.n}"><b>${xn(x.n)}</b><span>مرة</span></button>`:""}</div>`).join("")+'<div class="adone"></div>';
+  b.onclick=ev=>{const c=ev.target.closest(".acn");if(!c)return;let n=+c.dataset.n;if(n<=0)return;n--;c.dataset.n=n;c.firstChild.textContent=n>0?xn(n):"✓";if(n<=0){c.classList.add("dn");c.parentNode.classList.add("dn");c.querySelector("span").textContent=""}}}
+ window.__adk=k=>{adkList(k)};
+ const adkB=document.createElement("button");adkB.className="adkb";adkB.style.display="none";adkB.innerHTML='<span class="adki"></span><span class="adkt"></span><i class="adkx" aria-label="close">×</i>';sh.after(adkB);let adkK=null;
+ adkB.onclick=ev=>{const k=adkK;adkB.style.display="none";if(ev.target.closest(".adkx"))return;if(k)adkList(k)};
+ function adkShow(k){adkK=k;adkB.querySelector(".adki").innerHTML=ADKI[k];adkB.querySelector(".adkt").textContent=ADKN[k];adkB.style.display="flex"}
+ window.__adkBanner=adkShow;
+ function adkCheck(){try{const now=new Date(),T=prayerTimes(now,PLOC.lat,PLOC.lng),day=now.toDateString(),noon=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+  let k=null;if(now>=T.fajr&&now<noon)k="m";else if(now>=T.asr)k="e";
+  if(!k||xKV("adk_"+k)===day)return;if(s.querySelector(".xov"))return;xKV("adk_"+k,day);adkShow(k)}catch(x){}}
+ setTimeout(adkCheck,900);setInterval(adkCheck,300000);
+ try{const m=/[&#]adk=([me])/.exec(location.hash);if(m){setTimeout(()=>adkList(m[1]),500);xKV("adk_"+m[1],new Date().toDateString())}}catch(x){}
+ window.__adkOpen=k=>{if(k==="m"||k==="e"){adkB.style.display="none";const x=s.querySelector(".xov");if(x)x.remove();adkList(k);xKV("adk_"+k,new Date().toDateString())}};
+}
 function live(){clear();
  const s=el(`<div class="screen player stage">${stageHTML({live:1,sched:1,root:1})}</div>`);app.append(s);
  s.querySelector("[data-sched]").onclick=schedule;xInit(s);
