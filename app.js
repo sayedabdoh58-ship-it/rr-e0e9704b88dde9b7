@@ -247,6 +247,13 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   else if(a3.length>=4&&/^(say|said|says)[,:]?$/i.test(ch[z+1].t.trim().split(/\s+/)[0])){while(n<a3.length-2&&(/^(and|then)$/i.test(a3[a3.length-1-n])||/^\[[^\]]*\],?$/.test(a3[a3.length-1-n])))n++}
   if(n>0&&n<a3.length){ch[z].t=a3.slice(0,a3.length-n).join(" ")+" ";ch[z].w1-=n;ch[z+1].t=a3.slice(a3.length-n).join(" ")+" "+ch[z+1].t;ch[z+1].w0-=n}
  }
+ // Do not split mid-phrase: a chunk ending in a subordinator (after, before, until...) joins its clause.
+ for(let z=0;z<ch.length-1;z++){
+  if(ch[z].si!==ch[z+1].si)continue;
+  const a3=ch[z].t.trim().split(/\s+/),b3=ch[z+1].t.trim().split(/\s+/),lw=a3[a3.length-1];
+  const sub=a3.length>=2&&/^(after|before|until|since|because|unless|although|while|when|than)$/i.test(lw)&&a3.length+b3.length<=10&&!/[.?!;:]["\u201D]?$/.test(b3[0]);
+  if(sub){ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--}
+ }
  // Recheck sentence boundaries after the phrase-joining passes.
  for(let z=0;z<ch.length;z++){
   const ws=ch[z].t.trim().split(/\s+/);let cut=-1;
