@@ -482,6 +482,7 @@ function xInit(s){
   let k=null;if(now>=T.fajr&&now<noon)k="m";else if(now>=T.asr)k="e";
   if(!k||xKV("adk_"+k)===day)return;if(s.querySelector(".xov"))return;xKV("adk_"+k,day);adkShow(k)}catch(x){}}
  function adkSync(){try{const R=window.RR;if(!R||!R.adhkar)return;const now=new Date(),w=off=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off,12),T=prayerTimes(d,PLOC.lat,PLOC.lng);return{m:[T.fajr.getTime(),new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()],e:[T.asr.getTime(),new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()]}};let a=w(0),b=w(1);const pk=k=>a[k][1]>now.getTime()?a[k]:b[k],m=pk("m"),e=pk("e");R.adhkar(m[0],m[1],e[0],e[1])}catch(x){}}
+ setTimeout(()=>{try{window.RR&&RR.setLang&&RR.setLang(ULG)}catch(e){}},1200);
  setTimeout(adkSync,1500);setInterval(adkSync,1800000);
  try{const p=window.RR&&RR.pending&&RR.pending();if(p)setTimeout(()=>window.__adkOpen(p),900)}catch(x){}
  setTimeout(adkCheck,900);setInterval(adkCheck,300000);
