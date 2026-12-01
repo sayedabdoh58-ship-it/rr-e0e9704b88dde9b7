@@ -190,3 +190,5 @@ html:not(.owner) [data-sched]{display:none!important}
 .acn{margin-top:10px;border:1.5px solid #e2b550;background:none;color:#f3d98b;border-radius:20px;padding:6px 18px;font:inherit;font-size:15px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .acn b{font-size:18px}.acn.dn{border-color:#79c98a;color:#79c98a}
 .adksw{display:flex;align-items:center;gap:6px;border:1.5px solid rgba(226,181,80,.6);background:none;color:#f3d98b;border-radius:18px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+
+.stage .trl.seg .ph.sg{display:none}
