@@ -254,6 +254,7 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
    ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
   }
  }
+ for(let z=0;z<ch.length-1;z++){if(/^then indeed,/i.test(ch[z].t.trim())){let y=z,tx=ch[z].t;while(y+1<ch.length&&!/[.!?]["\u201D]?\s*$/.test(tx)&&y-z<4){y++;tx+=ch[y].t}if(y>z&&/free of need/i.test(tx)&&/[.!?]["\u201D]?\s*$/.test(tx)&&tx.trim().split(/\s+/).length<=12){ch[z]={t:tx,si:ch[z].si,w0:ch[z].w0,w1:ch[y].w1,sa:ch[z].sa,sb:ch[y].sb};ch.splice(z+1,y-z)}}}
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rng=ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
