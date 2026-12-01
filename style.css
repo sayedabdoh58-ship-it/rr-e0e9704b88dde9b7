@@ -172,6 +172,6 @@ html:not(.owner) [data-sched]{display:none!important}
 .pbn{position:absolute;z-index:70;left:10px;right:10px;top:70px;height:42px;border-radius:21px;background:rgba(14,12,34,.88);border:1.5px solid #e2b550;box-shadow:0 0 14px rgba(226,181,80,.4);align-items:center;overflow:hidden;direction:ltr;backdrop-filter:blur(6px)}
 .pm{flex:1;height:100%;position:relative;overflow:hidden;margin-left:6px}
 .pt{position:absolute;top:0;left:0;line-height:42px;white-space:nowrap;direction:rtl;font-family:AmiriQuran,serif;font-size:20px;color:#fbe9b4;animation:ptick 9s linear infinite;will-change:transform}
-@keyframes ptick{from{transform:translateX(100vw)}to{transform:translateX(-110%)}}
+@keyframes ptick{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 .px{flex:none;width:36px;height:36px;margin-right:3px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#f3d98b;font-size:20px;cursor:pointer;padding:0}
 .ar2.cf{animation:cfd .4s ease}@keyframes cfd{from{opacity:.15}to{opacity:1}}
