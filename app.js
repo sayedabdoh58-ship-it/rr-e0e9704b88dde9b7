@@ -33,7 +33,7 @@ function clear(){stop();app.innerHTML=""}
 function top(title,back){return `<div class="top">${back?`<button class="back" data-back>‹</button>`:""}<h1>${title}</h1></div>`}
 function splash(){clear();const s=el(`<div class="screen splash"><div class="splogo">${LOGO}</div><h1 style="font-size:34px">${D.appName}</h1><div style="opacity:.8">${D.appNameEn}</div></div>`);
  s.onclick=live;app.append(s);
- S.timer=setTimeout(live,2500)} // logo animation plays, then straight into the live channel
+ S.timer=setTimeout(live,3000)} // logo animation plays, then straight into the live channel
 function dur(x){const[m,s]=x.duration.split(":").map(Number);return m*60+s}
 function stop(){clearInterval(S.timer);S.timer=null;if(S.audio){S.audio.pause();S.audio=null}}
 const ORN=`<svg viewBox="0 0 400 34" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="#5a4526" stroke-width="1.6" stroke-linecap="round"><path d="M8 17H150"/><path d="M392 17H250"/><path d="M150 17c10 0 14-9 24-9 8 0 10 7 4 9-6 2-8-5-2-6"/><path d="M250 17c-10 0-14-9-24-9-8 0-10 7-4 9 6 2 8-5 2-6"/><path d="M150 17c10 0 14 9 24 9 8 0 10-7 4-9-6-2-8 5-2 6"/><path d="M250 17c-10 0-14 9-24 9-8 0-10-7-4-9 6-2 8 5 2 6"/><path d="M22 12c14 0 14 10 28 10M22 22c14 0 14-10 28-10" opacity=".7"/><path d="M378 12c-14 0-14 10-28 10M378 22c-14 0-14-10-28-10" opacity=".7"/></g><path d="M200 4l12 13-12 13-12-13z" fill="#8a6a2f" stroke="#4a3818" stroke-width="1.2"/><path d="M200 10l6 7-6 7-6-7z" fill="#f1d58a"/><circle cx="8" cy="17" r="2.5" fill="#8a6a2f"/><circle cx="392" cy="17" r="2.5" fill="#8a6a2f"/></svg>`;
