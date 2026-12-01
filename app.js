@@ -407,18 +407,22 @@ function xInit(s){
  const ADKN={m:"أذكار الصباح",e:"أذكار المساء"};
  function adkHome(){const o=ov("أذكار الصباح والمساء");const b=o.querySelector(".xob");b.innerHTML=`<button class="xr bk" data-k="m"><span>${ADKI.m} أذكار الصباح</span><b>‹</b></button><button class="xr bk" data-k="e"><span>${ADKI.e} أذكار المساء</span><b>‹</b></button>`;b.onclick=ev=>{const x=ev.target.closest("[data-k]");if(x)adkList(x.dataset.k)}}
  function adkNow(){try{const now=new Date(),T=prayerTimes(now,PLOC.lat,PLOC.lng);return now>=T.fajr&&now<T.asr?"m":"e"}catch(x){return "m"}}
- function adkList(k){const o=ov(ADKN[k],()=>o.remove());const L=(window.ADK&&window.ADK[k])||[];const b=o.querySelector(".xob");b.classList.add("adk");
+ function adkList(k){const o=ov(ADKN[k],()=>o.remove());adkDn(k);const L=(window.ADK&&window.ADK[k])||[];const b=o.querySelector(".xob");b.classList.add("adk");
   {const ok=k==="m"?"e":"m",sp=o.querySelector(".xoh>span:last-child"),sw=document.createElement("button");sw.className="adksw";sw.innerHTML=ADKI[ok]+"<span>"+(ok==="m"?"الصباح":"المساء")+"</span>";sw.onclick=()=>{o.remove();adkList(ok)};if(sp)sp.replaceWith(sw)}
   b.innerHTML=L.map((x,i)=>`<div class="ac" data-i="${i}"><div class="at">${x.t}</div>${x.n>1?`<button class="acn" data-n="${x.n}"><b>${xn(x.n)}</b><span>مرة</span></button>`:""}</div>`).join("")+'<div class="adone"></div>';
   b.onclick=ev=>{const c=ev.target.closest(".acn");if(!c)return;let n=+c.dataset.n;if(n<=0)return;n--;c.dataset.n=n;c.firstChild.textContent=n>0?xn(n):"✓";if(n<=0){c.classList.add("dn");c.parentNode.classList.add("dn");c.querySelector("span").textContent=""}}}
  window.__adk=k=>{adkList(k)};
  const adkB=document.createElement("button");adkB.className="adkb";adkB.style.display="none";adkB.innerHTML='<span class="adki"></span><span class="adkt"></span><i class="adkx" aria-label="close">×</i>';sh.after(adkB);let adkK=null;
- adkB.onclick=ev=>{const k=adkK;adkB.style.display="none";if(ev.target.closest(".adkx"))return;if(k)adkList(k)};
+ const adkDn=k=>{try{window.RR&&RR.adkDone&&RR.adkDone(k)}catch(e){}};
+ adkB.onclick=ev=>{const k=adkK;adkB.style.display="none";if(ev.target.closest(".adkx")){if(k)adkDn(k);return}if(k)adkList(k)};
  function adkShow(k){adkK=k;adkB.querySelector(".adki").innerHTML=ADKI[k];adkB.querySelector(".adkt").textContent=ADKN[k];adkB.style.display="flex"}
  window.__adkBanner=adkShow;
  function adkCheck(){try{const now=new Date(),T=prayerTimes(now,PLOC.lat,PLOC.lng),day=now.toDateString(),noon=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
   let k=null;if(now>=T.fajr&&now<noon)k="m";else if(now>=T.asr)k="e";
   if(!k||xKV("adk_"+k)===day)return;if(s.querySelector(".xov"))return;xKV("adk_"+k,day);adkShow(k)}catch(x){}}
+ function adkSync(){try{const R=window.RR;if(!R||!R.adhkar)return;const now=new Date(),w=off=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off,12),T=prayerTimes(d,PLOC.lat,PLOC.lng);return{m:[T.fajr.getTime(),new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()],e:[T.asr.getTime(),new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()]}};let a=w(0),b=w(1);const pk=k=>a[k][1]>now.getTime()?a[k]:b[k],m=pk("m"),e=pk("e");R.adhkar(m[0],m[1],e[0],e[1])}catch(x){}}
+ setTimeout(adkSync,1500);setInterval(adkSync,1800000);
+ try{const p=window.RR&&RR.pending&&RR.pending();if(p)setTimeout(()=>window.__adkOpen(p),900)}catch(x){}
  setTimeout(adkCheck,900);setInterval(adkCheck,300000);
  try{const m=/[&#]adk=([me])/.exec(location.hash);if(m){setTimeout(()=>adkList(m[1]),500);xKV("adk_"+m[1],new Date().toDateString())}}catch(x){}
  window.__adkOpen=k=>{if(k==="m"||k==="e"){adkB.style.display="none";const x=s.querySelector(".xov");if(x)x.remove();adkList(k);xKV("adk_"+k,new Date().toDateString())}};
