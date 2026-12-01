@@ -345,7 +345,7 @@ function live(){clear();
   if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
   if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
   if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}const i=verseIdx(c,tp);if(i!==cur){cur=i;setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);
-  $("badge").innerHTML=`<span class="onair">● مباشر</span> ${fmtC(c.len-c.off)}`;
+  $("badge").innerHTML=`<span class="onair">● مباشر</span>`;
   const pl=playingNow();if(pl)lastPlay=Date.now();const idle=!pl&&Date.now()-lastPlay>2500;$("note").textContent=idle?"اضغط للاستماع من اللحظة الحالية":"";
   $("listen").style.display=idle?"":"none";
   $("nx").innerHTML=`التالي: ${fmtT(st.next.start)} · ${st.next.r.nameAr} · ${st.next.x.surahAr} <b>(بعد ${fmtC(st.next.wait)})</b>`;
