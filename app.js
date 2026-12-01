@@ -439,12 +439,15 @@ function xInit(s){
   try{window.RR&&RR.setLang&&RR.setLang(v)}catch(e){}
   try{window.__pcheck&&window.__pcheck()}catch(e){}}
  window.__setUL=setUL;
+ function langPick(){const p=ov(U("lang"));const b=p.querySelector(".xob");
+  b.innerHTML=Object.keys(UL).map(k=>`<button class="xr" data-k="${k}"><span>${UL[k].langName}</span><b>${k===ULG?"✓":""}</b></button>`).join("");
+  b.onclick=e=>{const x=e.target.closest("[data-k]");if(!x)return;setUL(x.dataset.k);sheet()}}
  // ---- extras sheet ----
  function sheet(){const o=document.createElement("div");o.className="xsheet";const on=xKV("xtaf")!=="0";
   o.innerHTML=`<div class="xbd"></div><div class="xs"><div class="xh">${U("extras")}</div><button class="xr" data-t><span>${XBK} ${U("tafUnder")}</span><i class="sw ${on?"on":""}"></i></button><button class="xr" data-h><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg> ${U("hadith")}</span><b>${CH}</b></button><button class="xr" data-l><span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg> ${U("lang")}</span><b style="font-size:15px">${U("langName")}</b></button></div>`;
   s.append(o);const cl=()=>o.remove();o.querySelector(".xbd").onclick=cl;
   o.querySelector("[data-t]").onclick=()=>{const v=xKV("xtaf")!=="0";xKV("xtaf",v?"0":"1");o.querySelector(".sw").classList.toggle("on",!v);show()};
-  o.querySelector("[data-l]").onclick=()=>{const ks=Object.keys(UL);setUL(ks[(ks.indexOf(ULG)+1)%ks.length]);cl();sheet()};o.querySelector("[data-h]").onclick=()=>{cl();books()};0}
+  o.querySelector("[data-l]").onclick=()=>{cl();langPick()};o.querySelector("[data-h]").onclick=()=>{cl();books()};0}
  eb.onclick=sheet;
  // ---- hadith ----
  const HX=(t)=>{const pos=[];let p="";for(let k=0;k<t.length;k++){if(!/[\u064B-\u0652\u0670\u0640]/.test(t[k])){p+=t[k];pos.push(k)}}const m=/(?:صلى الله عليه و? ?سلم|رضي الله عنهما?|رضي الله عنه)[\s\-]*(?:يقول|قال|فقال)?\s*:?[\s"«“]*/g;let e=-1,x;while((x=m.exec(p))&&x.index<160)e=x.index+x[0].length;const r=(e>0&&e<p.length?t.slice(pos[e]):t).replace(/^[\s:،"«“]+/,""),w=r.split(/\s+/);return w.slice(0,9).join(" ")+(w.length>9?"…":"")};
