@@ -31,7 +31,7 @@ const themes={
  fashni:{c:["#8c4032","#3a1c16","#1a0a0a"],dot:"#d98a4a"}};
 function clear(){stop();app.innerHTML=""}
 function top(title,back){return `<div class="top">${back?`<button class="back" data-back>‹</button>`:""}<h1>${title}</h1></div>`}
-function splash(){clear();const s=el(`<div class="screen splash"><div class="splogo">${LOGO}</div><h1 style="font-size:34px">${D.appName}</h1><div style="opacity:.8">${D.appNameEn}</div><button class="cta">ابدأ · Start</button></div>`);
+function splash(){clear();const s=el(`<div class="screen splash"><div class="splogo">${LOGO}</div><h1 style="font-size:34px">${D.appName}</h1><div style="opacity:.8">${D.appNameEn}</div><button class="cta">ابدأ</button></div>`);
  s.querySelector(".cta").onclick=live;app.append(s);
  S.timer=setTimeout(live,3000)} // logo animation plays, then straight into the live channel
 function dur(x){const[m,s]=x.duration.split(":").map(Number);return m*60+s}
