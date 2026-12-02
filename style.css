@@ -169,7 +169,7 @@ html:not(.owner) [data-sched]{display:none!important}
 .ht{font-family:AmiriQuran,Amiri,serif;font-size:21px;line-height:2.1;flex:1}
 .hn{display:flex;gap:10px;margin-top:14px;flex:none}
 .hn button{flex:1;border:1.5px solid #e2b550;background:none;color:#f3d98b;border-radius:12px;padding:11px;font:inherit;font-size:15px;cursor:pointer}.hn button:disabled{opacity:.3}
-.pstrip{position:relative;flex:none;height:34px;margin:16px 0 0}
+.pstrip{position:relative;flex:none;height:30px;margin:0 0 4px}
 .pbn{position:absolute;inset:0;background:none;border:0;box-shadow:none;border-radius:0;align-items:center;overflow:hidden;direction:ltr}
 .pm{flex:1;height:100%;position:relative;overflow:hidden}
 .pt{position:absolute;top:0;left:0;line-height:31px;white-space:nowrap;direction:rtl;font-family:AmiriQuran,serif;font-size:19px;color:#fbe9b4;text-shadow:0 1px 6px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7);animation:ptick 9s linear infinite;will-change:transform}

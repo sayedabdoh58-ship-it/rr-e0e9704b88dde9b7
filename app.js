@@ -509,10 +509,10 @@ function xInit(s){
   b.innerHTML=`<div class="ht">${H[i]}</div>${HE&&HE[i]?`<div class="ht en">${HE[i]}</div>`:""}<div class="hn"><button ${i<=0?"disabled":""} data-p>${U("prev")}</button><button ${i>=H.length-1?"disabled":""} data-n>${U("next")}</button></div>`;
   b.querySelector("[data-p]").onclick=()=>{o.remove();det(i-1,p)};b.querySelector("[data-n]").onclick=()=>{o.remove();det(i+1,p)}}
  // ---- prayer ticker: runs right to left on loop for ~75 s after the prayer time, then goes away ----
- const strip=document.createElement("div");strip.className="pstrip";sh.after(strip);
+ const strip=document.createElement("div");strip.className="pstrip";strip.style.display="none";{const b0=s.querySelector(".band");if(b0&&b0.parentNode)b0.parentNode.insertBefore(strip,b0);else sh.after(strip)}
  const pb=document.createElement("div");pb.className="pbn";pb.style.display="none";pb.innerHTML='<div class="pm"><span class="pt"></span></div>';strip.append(pb);let pk=null,shown=false;
- const hideP=()=>{pb.style.display="none";shown=false};
- function pcheck(){const f=window.__pray,n=f?{k:f,t:Date.now(),day:"demo"}:prayerNow(new Date());if(!n){hideP();pk=null;return}pk=f?null:n.day+n.k;if(!shown){pb.querySelector(".pt").textContent=ULG==="ar"?"حان الآن موعد صلاة "+PN[n.k]:U("pray")+PNE[n.k]+U("prayEnd");pb.style.display="flex";shown=true}}
+ const hideP=()=>{pb.style.display="none";strip.style.display="none";shown=false};
+ function pcheck(){const f=window.__pray,n=f?{k:f,t:Date.now(),day:"demo"}:prayerNow(new Date());if(!n){hideP();pk=null;return}pk=f?null:n.day+n.k;if(!shown){pb.querySelector(".pt").textContent=ULG==="ar"?"حان الآن موعد صلاة "+PN[n.k]:U("pray")+PNE[n.k]+U("prayEnd");strip.style.display="";pb.style.display="flex";shown=true}}
  pcheck();setInterval(pcheck,4000);window.__pcheck=pcheck;
  // ---- adhkar: morning / evening (extras entry + once-per-window banner) ----
  const ADKI={m:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',e:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'};
