@@ -391,7 +391,7 @@ function dayPlan(d){if(planCache.d===d)return planCache.p;
  planCache={d,p};return p}
 let DEMO_T=0;
 // Review pin (temporary, self-expiring): cycle the newest clips in the app until the deadline, then normal rotation resumes on its own.
-let REVIEW=null;try{const U2=Date.parse("2026-12-02T20:30:00+02:00");if(Date.now()<U2){const pick=id=>{let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===id){r0=r;x0=x}}));return r0&&x0?{r:r0,x:x0,len:x0.sec}:null};const RL=[pick("c18"),pick("f01"),pick("f02")].filter(Boolean);if(RL.length){const cum=[0];for(let k=1;k<RL.length;k++)cum[k]=cum[k-1]+RL[k-1].len;REVIEW={until:U2,L:RL,cum,tot:cum[RL.length-1]+RL[RL.length-1].len,anchor:Date.parse("2026-12-02T17:20:00+02:00"),n0:62400}}}}catch(e){}
+let REVIEW=null;try{const U2=Date.parse("2026-12-02T17:00:00+02:00");if(Date.now()<U2){const pick=id=>{let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===id){r0=r;x0=x}}));return r0&&x0?{r:r0,x:x0,len:x0.sec}:null};const RL=[pick("c18"),pick("f01"),pick("f02")].filter(Boolean);if(RL.length){const cum=[0];for(let k=1;k<RL.length;k++)cum[k]=cum[k-1]+RL[k-1].len;REVIEW={until:U2,L:RL,cum,tot:cum[RL.length-1]+RL[RL.length-1].len,anchor:Date.parse("2026-12-02T17:20:00+02:00"),n0:62400}}}}catch(e){}
 function reviewState(n){const L=REVIEW.L,C=REVIEW.cum,tot=REVIEW.tot,el2=(Date.now()-REVIEW.anchor)/1000,cyc=Math.floor(el2/tot);let t=el2-cyc*tot,i=0;while(t>=L[i].len){t-=L[i].len;i++}
  const Lr=[];let st=REVIEW.n0+cyc*tot+C[i];for(let k=0;k<L.length;k++){const it=L[(i+k)%L.length];Lr.push({...it,start:st});st+=it.len}
  return{cur:{...Lr[0],off:t},next:{...Lr[1%L.length],wait:Lr[0].len-t},L:Lr,i:0}}
