@@ -275,6 +275,49 @@ function buildTr(t,n,txt,ar){t.textContent="";t.append(document.createTextNode(n
   }
  }
  for(let z=0;z<ch.length-1;z++){if(/^then indeed,/i.test(ch[z].t.trim())){let y=z,tx=ch[z].t;while(y+1<ch.length&&!/[.!?]["\u201D]?\s*$/.test(tx)&&y-z<4){y++;tx+=ch[y].t}if(y>z&&/free of need/i.test(tx)&&/[.!?]["\u201D]?\s*$/.test(tx)&&tx.trim().split(/\s+/).length<=12){ch[z]={t:tx,si:ch[z].si,w0:ch[z].w0,w1:ch[y].w1,sa:ch[z].sa,sb:ch[y].sb};ch.splice(z+1,y-z)}}}
+ // --- Meaning-boundary repair: no chunk may end mid-phrase or straddle a sentence break ---
+ const cw2=str=>str.split(/\s+/).filter(x=>x&&!/\[[^\]]*\]/.test(x));
+ const lcw=str=>{const c=cw2(str.trim());return c.length?c[c.length-1].toLowerCase().replace(/[^a-z']/g,""):""};
+ const BADEND=new Set(["of","in","on","at","to","for","with","from","by","upon","into","over","under","about","through","between","among","unto","toward","towards","against","without","within","like","and","or","but","nor","so","yet","as","if","than","that","which","who","whom","whose","what","whatever","when","where","why","how","while","because","although","though","since","unless","until","before","after","whether","is","are","was","were","be","been","being","has","have","had","do","does","did","will","would","shall","should","can","could","may","might","must","the","a","an","this","these","those","his","her","its","their","our","your","my","no","every","all","any","some","such","not","indeed","also","very","just","then","there","here","he","she","it","they","we","you","i"]);
+ for(let z=0;z<ch.length;z++){
+  const ws=ch[z].t.trim().split(/\s+/).filter(Boolean);let cut=-1;
+  for(let u=2;u<ws.length;u++){if(/,$/.test(ws[u-1])&&/^[A-Z]/.test(ws[u])&&!/^(O|Allah)$/.test(ws[u].replace(/[^A-Za-z]/g,""))&&cw2(ws.slice(0,u).join(" ")).length>=2){cut=u;break}}
+  if(cut>0){const o=ch[z],n2={t:ws.slice(cut).join(" ")+" ",si:o.si,w0:o.w0+cut,w1:o.w1,sa:o.sa,sb:o.sb};o.t=ws.slice(0,cut).join(" ")+" ";o.w1=o.w0+cut;ch.splice(z+1,0,n2)}
+ }
+ for(let z=0;z<ch.length-1;z++){
+  if(ch[z].si!==ch[z+1].si)continue;
+  const t0=ch[z].t.trim();if(/[.?!,;:]["\u201D]?\s*$/.test(t0))continue;
+  if(!BADEND.has(lcw(t0)))continue;
+  const aN=cw2(t0).length,bN=cw2(ch[z+1].t).length;if(!aN||!bN)continue;
+  if(aN+bN<=9){ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--}
+  else if(aN>=2){const ws=ch[z].t.trim().split(/\s+/);ch[z].t=ws.slice(0,-1).join(" ")+" ";ch[z].w1-=1;ch[z+1].t=ws[ws.length-1]+" "+ch[z+1].t;ch[z+1].w0-=1;z--}
+ }
+ for(let z=0;z<ch.length-1;z++){
+  if(ch[z].si!==ch[z+1].si)continue;
+  const t0=ch[z].t.trim();const aN=cw2(t0).length;
+  if(!aN||aN>4||/[.?!,;:]["\u201D]?\s*$/.test(t0))continue;
+  const nx=ch[z+1].t.trim();const bN=cw2(nx).length;
+  if(!bN||aN+bN>9)continue;
+  if(/[.!?;:]["\u201D]?/.test(nx.replace(/[.!?;:'"\u201D\u201C,\s]+$/,"")))continue;
+  ch[z+1].t=ch[z].t.trim()+" "+ch[z+1].t;ch[z+1].w0=ch[z].w0;ch.splice(z,1);z--;
+ }
+ for(let z=1;z<ch.length;z++){
+  if(ch[z].si!==ch[z-1].si)continue;
+  const t0=ch[z].t.trim();if(!/,$/.test(t0))continue;
+  const aN=cw2(t0.replace(/,$/,"")).length;if(!aN||aN>4)continue;
+  if(/[.?!:;]["\u201D]?$/.test(ch[z-1].t.trim()))continue;
+  ch[z-1].t=ch[z-1].t.replace(/\s+$/," ")+ch[z].t.trim()+" ";ch[z-1].w1=ch[z].w1;ch.splice(z,1);z--;
+ }
+ for(let z=0;z<ch.length-1;z++){
+  if(ch[z+1].si<=ch[z].si)continue;
+  const t0=ch[z].t.trim();if(/[.?!,;:]["\u201D]?\s*$/.test(t0))continue;
+  const aN=cw2(t0).length,bN=cw2(ch[z+1].t).length;if(!aN||!bN)continue;
+  const dang=BADEND.has(lcw(t0));
+  if(!dang&&aN>4)continue;
+  if(/^["\u201C\u2018'(]/.test(ch[z+1].t.trim()))continue;
+  if(aN+bN<=9){const nx=ch[z+1];nx.t=ch[z].t.trim()+" "+nx.t;nx.w0=ch[z].w0;ch.splice(z,1);z--}
+  else if(dang&&aN>=2){const ws=ch[z].t.trim().split(/\s+/);ch[z].t=ws.slice(0,-1).join(" ")+" ";ch[z].w1-=1;ch[z+1].t=ws[ws.length-1]+" "+ch[z+1].t;ch[z+1].w0-=1;z--}
+ }
  const A=P.reduce((x,y)=>x+y,0)||1;
  const pcum=[];let c0=0;P.forEach(p=>{c0+=p;pcum.push(c0)});
  const rngOf=()=>ch.map(o=>{const s0=o.si?pcum[o.si-1]:0,s1=pcum[o.si]||A;
@@ -361,6 +404,7 @@ function xChunkShow(j){const H=window.__CH;if(!H||H.cur===j)return;const fr=H.cu
  if(fr){H.a.classList.remove("cf");void H.a.offsetWidth;H.a.classList.add("cf")}}
 window.__chTick=function(i,wi){const H=window.__CH;if(!H||wi<0)return;let j=H.cur<0?0:H.cur;while(j+1<H.chunks.length&&wi>=H.off+H.starts[j+1]+1)j++;if(j>H.cur)xChunkShow(j)};
 function fit(s){const a=s.querySelector("#arv"),t=s.querySelector("#trv"),mid=s.querySelector(".mid");if(!mid)return;
+ {const se=s.querySelector("#sur");if(se){se.style.fontSize="";const cw0=se.clientWidth;if(cw0>0){let fs=26;while(fs>11&&se.scrollWidth>cw0){fs--;se.style.fontSize=fs+"px"}}}}
  if(window.ResizeObserver&&!mid._ro){let lh=mid.clientHeight,lw=mid.clientWidth;mid._ro=new ResizeObserver(()=>{if(mid.clientHeight!==lh||mid.clientWidth!==lw){lh=mid.clientHeight;lw=mid.clientWidth;fit(s)}});mid._ro.observe(mid)}
  const arBase=a.classList.contains("xl")?22:a.classList.contains("l")?26:31;let af=arBase,tf=15.5;
  const bd=s.querySelector(".band"),mh=window.__CH&&bd&&+bd.dataset.mh;if(bd&&mh)bd.style.minHeight=mh+"px";
@@ -510,7 +554,7 @@ function live(){clear();
   if(k!==key){const changed=key!==null;key=k;cur=-1;
    TR=c.x.translations[S.lang]||c.x.translations.en||[];AR=c.x.arabic;V0=c.x.v0;window.__META=c.x.meta||null;window.__CV=c.x.verses;
    s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;
-   $("sur").textContent="سورة "+c.x.surahAr;$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;try{if(window.RR&&window.RR.nowPlaying)window.RR.nowPlaying("سورة "+c.x.surahAr+" — "+c.r.nameAr,c.r.nameAr+" · "+c.x.surahEn)}catch(x){}
+   {const se=$("sur");se.textContent="سورة "+c.x.surahAr;se.style.fontSize="";if(se.clientWidth>0){let fs=26;while(fs>13&&se.scrollWidth>se.clientWidth){fs--;se.style.fontSize=fs+"px"}}}$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;try{if(window.RR&&window.RR.nowPlaying)window.RR.nowPlaying("سورة "+c.x.surahAr+" — "+c.r.nameAr,c.r.nameAr+" · "+c.x.surahEn)}catch(x){}
    $("rb").innerHTML=plate(c.r);
    $("lg").innerHTML=`<select id="lsel">${lsel()}</select>`;$("lg").querySelector("select").onchange=e=>{S.lang=e.target.value;localStorage.setItem("lang",S.lang)};
    if(!A.src||!A.src.endsWith(c.x.audio)){loadClip(c)}
