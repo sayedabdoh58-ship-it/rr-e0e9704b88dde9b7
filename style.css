@@ -205,5 +205,7 @@ html:not(.owner) [data-sched]{display:none!important}
 .stage .fv{display:none;position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%);z-index:1;pointer-events:none}
 .stage.fasl .fv{display:block}
 .stage.fasl .mid,.stage.fasl .rplate{visibility:hidden}
+.stage.fasl .hd{display:none}
+.stage.fasl .tdot{display:none!important}
 .stage .hd,.stage .foot{z-index:2}
 .stage.fasl .vig{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 80%,rgba(0,0,0,.7) 100%)}
