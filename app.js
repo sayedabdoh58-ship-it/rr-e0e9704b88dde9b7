@@ -414,7 +414,7 @@ function xChunkSetup(s,a,rest,off,mark){window.__CH=null;const band=s.querySelec
  a.className="ar2 l";window.__CH={chunks:ch,starts,off,cur:-1,a,mark};xChunkShow(0)}
 function xChunkShow(j){const H=window.__CH;if(!H||H.cur===j)return;const fr=H.cur>=0;H.cur=j;H.a.textContent="";H.a.append(document.createTextNode(H.chunks[j]));if(j===H.chunks.length-1)H.a.append(H.mark);
  if(fr){H.a.classList.remove("cf");void H.a.offsetWidth;H.a.classList.add("cf")}}
-window.__chTick=function(i,wi){const H=window.__CH;if(!H||wi<0)return;let j=H.cur<0?0:H.cur;while(j+1<H.chunks.length&&wi>=H.off+H.starts[j+1]+1)j++;if(j>H.cur)xChunkShow(j)};
+window.__chTick=function(i,wi){const H=window.__CH;if(!H||wi<0)return;let j=H.cur<0?0:H.cur;while(j+1<H.chunks.length&&wi>=H.off+H.starts[j+1]+1)j++;while(j>0&&wi<H.off+H.starts[j])j--;if(j!==H.cur)xChunkShow(j)};
 function fit(s){const a=s.querySelector("#arv"),t=s.querySelector("#trv"),mid=s.querySelector(".mid");if(!mid)return;
  {const se=s.querySelector("#sur");if(se){se.style.fontSize="";const cw0=se.clientWidth;if(cw0>0){try{const cx=document.createElement("canvas").getContext("2d");cx.font="26px "+getComputedStyle(se).fontFamily;const w26=cx.measureText(se.textContent).width;if(w26>cw0-4){const fs=Math.max(11,Math.floor(26*(cw0-4)/w26));se.style.fontSize=fs+"px"}}catch(x){}}}}
  if(window.ResizeObserver&&!mid._ro){let lh=mid.clientHeight,lw=mid.clientWidth;mid._ro=new ResizeObserver(()=>{if(mid.clientHeight!==lh||mid.clientWidth!==lw){lh=mid.clientHeight;lw=mid.clientWidth;fit(s)}});mid._ro.observe(mid)}
