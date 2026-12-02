@@ -201,3 +201,9 @@ html:not(.owner) [data-sched]{display:none!important}
 .ht.en{direction:ltr;text-align:left;font:17px/1.65 system-ui,Arial,sans-serif;margin-top:16px;padding-top:14px;border-top:1px solid rgba(226,181,80,.25);flex:none}
 .hi span.en{font-family:system-ui,Arial,sans-serif;font-size:15px;direction:ltr}
 .xen .tph{direction:ltr}
+
+.stage .fv{display:none;position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%);z-index:1;pointer-events:none}
+.stage.fasl .fv{display:block}
+.stage.fasl .mid,.stage.fasl .rplate{visibility:hidden}
+.stage .hd,.stage .foot{z-index:2}
+.stage.fasl .vig{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 80%,rgba(0,0,0,.7) 100%)}

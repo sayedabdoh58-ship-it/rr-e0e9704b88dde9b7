@@ -533,6 +533,10 @@ function xInit(s){
  try{const m=/[&#]adk=([me])/.exec(location.hash);if(m){setTimeout(()=>adkList(m[1]),500);xKV("adk_"+m[1],new Date().toDateString())}}catch(x){}
  window.__adkOpen=k=>{if(k==="m"||k==="e"){adkB.style.display="none";const x=s.querySelector(".xov");if(x)x.remove();adkList(k);xKV("adk_"+k,new Date().toDateString())}};
 }
+function faslSync(s,c,tp){let v=s.querySelector("video.fv");if(!v){v=document.createElement("video");v.className="fv";v.muted=true;v.defaultMuted=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.loop=false;v.src=c.x.video;s.insertBefore(v,s.querySelector(".vig"))}
+ if(!v.src.endsWith(c.x.video))v.src=c.x.video;
+ const t=Math.min(tp,c.x.sec-0.05);if(Math.abs(v.currentTime-t)>0.6){try{v.currentTime=t}catch(e){}}
+ if(v.paused&&t<c.x.sec-0.3){v.play().catch(()=>{})}}
 function live(){clear();
  const s=el(`<div class="screen player stage">${stageHTML({live:1,sched:1,root:1})}</div>`);app.append(s);
  s.querySelector("[data-sched]").onclick=schedule;xInit(s);
@@ -553,7 +557,7 @@ function live(){clear();
  function render(st){const c=st.cur,k=c.start+"|"+c.r.id+"|"+c.x.id+"|"+S.lang;
   if(k!==key){const changed=key!==null;key=k;cur=-1;
    TR=c.x.translations[S.lang]||c.x.translations.en||[];AR=c.x.arabic;V0=c.x.v0;window.__META=c.x.meta||null;window.__CV=c.x.verses;
-   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;
+   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;s.classList.toggle("fasl",!!c.x.fasl);if(c.x.fasl)s.querySelector(".bg").style.backgroundImage="url(assets/fasl_bg.jpg)";
    {const se=$("sur");se.textContent="سورة "+c.x.surahAr;se.style.fontSize="";if(se.clientWidth>0){try{const cx=document.createElement("canvas").getContext("2d");cx.font="26px "+getComputedStyle(se).fontFamily;const w26=cx.measureText(se.textContent).width;if(w26>se.clientWidth-4){se.style.fontSize=Math.max(11,Math.floor(26*(se.clientWidth-4)/w26))+"px"}}catch(x){}}}$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;try{if(window.RR&&window.RR.nowPlaying)window.RR.nowPlaying("سورة "+c.x.surahAr+" — "+c.r.nameAr,c.r.nameAr+" · "+c.x.surahEn)}catch(x){}
    $("rb").innerHTML=plate(c.r);
    $("lg").innerHTML=`<select id="lsel">${lsel()}</select>`;$("lg").querySelector("select").onchange=e=>{S.lang=e.target.value;localStorage.setItem("lang",S.lang)};
@@ -564,7 +568,7 @@ function live(){clear();
   if(dbgBox.style.display!=="none"){try{dbgBox.textContent=DL.slice(-4).join("\n")+"\nclip "+c.x.id+" audio="+A.currentTime.toFixed(1)+" sched="+c.off.toFixed(1)+" hl="+tp.toFixed(1)+" dur="+(A.duration||0).toFixed(1)+" rs="+A.readyState+" paused="+(A.paused?1:0)+" seeking="+(A.seeking?1:0)+" want="+(wantSound?1:0)}catch(e){}}
   if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
   if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
-  if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}const i=verseIdx(c,tp);if(i!==cur){cur=i;try{const cu=c.x.cues;let kk=-1;for(let j=0;j<cu.length;j++){if(tp>=cu[j][0])kk=j;else break}window.__AN=(c.r.id==="tablawi"&&kk>=0&&c.x.anc&&c.x.anc[kk])||null}catch(e){window.__AN=null}setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);
+  if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}if(c.x.fasl){faslSync(s,c,tp);}else{const i=verseIdx(c,tp);if(i!==cur){cur=i;try{const cu=c.x.cues;let kk=-1;for(let j=0;j<cu.length;j++){if(tp>=cu[j][0])kk=j;else break}window.__AN=(c.r.id==="tablawi"&&kk>=0&&c.x.anc&&c.x.anc[kk])||null}catch(e){window.__AN=null}setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);}
   $("badge").innerHTML=`<span class="onair">${U("live")}</span>`;
   const pl=playingNow();if(pl)lastPlay=Date.now();const idle=!pl&&Date.now()-lastPlay>2500;$("note").textContent=idle?U("tap"):"";
   $("listen").style.display=idle?"":"none";
