@@ -583,7 +583,8 @@ function live(){clear();
   const f=c.off/c.len;bar.style.width=(f*100)+"%";
   const tp=(wantSound&&A.src&&!A.error&&A.readyState>=1)?A.currentTime:c.off;
   if(dbgBox.style.display!=="none"){try{dbgBox.textContent=DL.slice(-4).join("\n")+"\nclip "+c.x.id+" audio="+A.currentTime.toFixed(1)+" sched="+c.off.toFixed(1)+" hl="+tp.toFixed(1)+" dur="+(A.duration||0).toFixed(1)+" rs="+A.readyState+" paused="+(A.paused?1:0)+" seeking="+(A.seeking?1:0)+" want="+(wantSound?1:0)}catch(e){}}
-  if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
+  const rvMode=(REVIEW&&Date.now()<REVIEW.until)||q.get('clip');
+  if(wantSound&&!rvMode&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
   if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();if(!window.__useRmt){window.__useRmt=1;dbg("audio remote")}dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
   if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}if(c.x.fasl){faslSync(s,c,tp);}else{const i=verseIdx(c,tp);if(i!==cur){cur=i;try{const cu=c.x.cues;let kk=-1;for(let j=0;j<cu.length;j++){if(tp>=cu[j][0])kk=j;else break}window.__AN=(c.r.id==="tablawi"&&kk>=0&&c.x.anc&&c.x.anc[kk])||null}catch(e){window.__AN=null}setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);}
   $("badge").innerHTML=`<span class="onair">${U("live")}</span>`;
