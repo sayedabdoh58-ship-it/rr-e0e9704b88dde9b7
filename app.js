@@ -382,9 +382,9 @@ function dayPlan(d){if(planCache.d===d)return planCache.p;
  planCache={d,p};return p}
 let DEMO_T=0;
 // Review pin (temporary, self-expiring): cycle the newest clips in the app until the deadline, then normal rotation resumes on its own.
-let REVIEW=null;try{const U2=Date.parse("2026-12-02T20:30:00+02:00");if(Date.now()<U2){const pick=id=>{let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===id){r0=r;x0=x}}));return r0&&x0?{r:r0,x:x0,len:x0.sec}:null};const RL=[pick("c18"),pick("f01"),pick("f02")].filter(Boolean);if(RL.length)REVIEW={until:U2,L:RL}}}catch(e){}
-function reviewState(n){const L=REVIEW.L,tot=L.reduce((a,c)=>a+c.len,0);let t=((Date.now()-_t0)/1000)%tot,i=0;while(t>=L[i].len){t-=L[i].len;i++}
- const Lr=[];let st=n-t;for(let k=0;k<L.length;k++){const it=L[(i+k)%L.length];Lr.push({...it,start:st});st+=it.len}
+let REVIEW=null;try{const U2=Date.parse("2026-12-02T20:30:00+02:00");if(Date.now()<U2){const pick=id=>{let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===id){r0=r;x0=x}}));return r0&&x0?{r:r0,x:x0,len:x0.sec}:null};const RL=[pick("c18"),pick("f01"),pick("f02")].filter(Boolean);if(RL.length){const cum=[0];for(let k=1;k<RL.length;k++)cum[k]=cum[k-1]+RL[k-1].len;REVIEW={until:U2,L:RL,cum,tot:cum[RL.length-1]+RL[RL.length-1].len,anchor:Date.now(),n0:nowSec()}}}}catch(e){}
+function reviewState(n){const L=REVIEW.L,C=REVIEW.cum,tot=REVIEW.tot,el2=(Date.now()-REVIEW.anchor)/1000,cyc=Math.floor(el2/tot);let t=el2-cyc*tot,i=0;while(t>=L[i].len){t-=L[i].len;i++}
+ const Lr=[];let st=REVIEW.n0+cyc*tot+C[i];for(let k=0;k<L.length;k++){const it=L[(i+k)%L.length];Lr.push({...it,start:st});st+=it.len}
  return{cur:{...Lr[0],off:t},next:{...Lr[1%L.length],wait:Lr[0].len-t},L:Lr,i:0}}
 function liveState(n,d){const dc=q.get('clip');if(dc){let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===dc){r0=r;x0=x}}));if(x0){const off=x0.sec?((DEMO_T+(Date.now()-_t0)/1000)%x0.sec):0;const c={start:0,len:x0.sec,r:r0,x:x0,off};return{cur:c,next:{...c,start:x0.sec,wait:Math.max(1,x0.sec-off)},L:[c],i:0}}}if(REVIEW&&Date.now()<REVIEW.until)return reviewState(n);
  d=d==null?dayNum():d;const L=dayPlan(d);let i=L.findIndex(it=>n>=it.start&&n<it.start+it.len);if(i<0)i=L.length-1;
