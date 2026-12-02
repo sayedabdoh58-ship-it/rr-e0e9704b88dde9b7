@@ -372,10 +372,13 @@ let planCache={d:null,p:null};
 function dayPlan(d){if(planCache.d===d)return planCache.p;
  const R=D.reciters.filter(r=>r.excerpts.length),perms=R.map((r,ri)=>shuffle(r.excerpts.map((_,i)=>i),d*131+ri*17+7)),p=[];let t=0,k=0;
  while(t<86400){const ri=k%R.length,r=R[ri],n=Math.floor(k/R.length),x=r.excerpts[perms[ri][n%r.excerpts.length]];p.push({start:t,len:x.sec,r,x});t+=x.sec;k++}
+ for(let m=1;m<p.length;m++){if(p[m-1].x.fasl&&p[m].x.fasl){let q=m+1;while(q<p.length&&p[q].x.fasl)q++;if(q<p.length){const tmp=p[m];p[m]=p[q];p[q]=tmp}}}
+ let rt=0;for(let m=0;m<p.length;m++){p[m].start=rt;rt+=p[m].len}
  if(d===dayNum()){const n=nowSec();let i=p.findIndex(it=>n>=it.start&&n<it.start+it.len);if(i<0)i=0;
   const fi=p.findIndex(it=>it.x.id==="f01");
-  if(fi>=0&&fi!==i+1){const f=p[fi];p.splice(fi,1);if(fi<i)i--;p.splice(i+1,0,f);
-   let tt=p[i].start+p[i].len;for(let m=i+1;m<p.length;m++){p[m].start=tt;tt+=p[m].len}}}
+  if(fi>=0&&fi!==i+1){const f=p[fi];p.splice(fi,1);if(fi<i)i--;p.splice(i+1,0,f)}
+  if(p[i+2]&&p[i+2].x.fasl){let q=i+3;while(q<p.length&&p[q].x.fasl)q++;if(q<p.length){const tmp=p[i+2];p[i+2]=p[q];p[q]=tmp}}
+  let tt=p[i].start+p[i].len;for(let m=i+1;m<p.length;m++){p[m].start=tt;tt+=p[m].len}}
  planCache={d,p};return p}
 let DEMO_T=0;
 function liveState(n,d){const dc=q.get('clip');if(dc){let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===dc){r0=r;x0=x}}));const c={start:0,len:x0.sec,r:r0,x:x0,off:DEMO_T};return{cur:c,next:{...c,start:x0.sec,wait:x0.sec-DEMO_T},L:[c],i:0}}
