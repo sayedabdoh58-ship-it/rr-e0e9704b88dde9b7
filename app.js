@@ -543,7 +543,8 @@ function xInit(s){
 const RMT="https://sayedabdoh58-ship-it.github.io/rr-e0e9704b88dde9b7/";
 function faslBg(s){const b=s.querySelector(".bg");const L="audio/fasl_bg.jpg";if(window.__bgRmt){b.style.backgroundImage="url("+RMT+L+")";return}b.style.backgroundImage="url("+L+")";if(window.__bgP)return;window.__bgP=1;const im=new Image();im.onerror=()=>{window.__bgRmt=1;b.style.backgroundImage="url("+RMT+L+")"};im.src=L+"?p=1"}
 function faslSync(s,c,tp){let v=s.querySelector("video.fv");if(!v){v=document.createElement("video");v.className="fv";v.style.cssText="opacity:0;transition:opacity .9s ease";v.poster="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";v.addEventListener("playing",()=>{v.style.opacity="1"});v.muted=true;v.defaultMuted=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.loop=false;v.addEventListener("error",()=>{if(!window.__useRmt){window.__useRmt=1;v.src=RMT+c.x.video;v.play().catch(()=>{})}});v.src=(window.__useRmt?RMT:"")+c.x.video;s.insertBefore(v,s.querySelector(".vig"))}
- if(!v.src.endsWith(c.x.video)){v.style.opacity="0";v.src=(window.__useRmt?RMT:"")+c.x.video}
+ if(!v.src.endsWith(c.x.video)){v.style.opacity="0";v.src=(window.__useRmt||window.__vRmt?RMT:"")+c.x.video}
+ if(!v.__wd){v.__wd=1;let n=0;const iv=setInterval(()=>{try{if(!document.contains(v)){clearInterval(iv);return}const st=window.__live&&window.__live.liveState(window.__live.nowSec());if(!st||!st.cur.x.fasl)return;if(!v.paused&&v.readyState>=3){n=0;return}if(++n>=4&&!window.__vRmt){window.__vRmt=1;v.style.opacity="0";v.src=RMT+st.cur.x.video;v.play().catch(()=>{})}}catch(e){}},1000)}
  const t=Math.min(tp,c.x.sec-0.05);if(Math.abs(v.currentTime-t)>0.6){try{v.currentTime=t}catch(e){}}
  if(v.paused&&t<c.x.sec-0.3){v.play().catch(()=>{})}}
 function live(){clear();
