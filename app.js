@@ -370,15 +370,24 @@ function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;
 // Each day: reciters always rotate in the same order; each reciter's pool is reshuffled from the date.
 let planCache={d:null,p:null};
 function dayPlan(d){if(planCache.d===d)return planCache.p;
- const R=D.reciters.filter(r=>r.excerpts.length),perms=R.map((r,ri)=>shuffle(r.excerpts.map((_,i)=>i),d*131+ri*17+7)),p=[];let t=0,k=0;
- while(t<86400){const ri=k%R.length,r=R[ri],n=Math.floor(k/R.length),x=r.excerpts[perms[ri][n%r.excerpts.length]];p.push({start:t,len:x.sec,r,x});t+=x.sec;k++}
+ const R=D.reciters.filter(r=>r.excerpts.length),byId={};R.forEach(r=>r.excerpts.forEach(x=>byId[x.id]={r,x}));
+ // Sayed 2026-12-02: the four longest clips anchor the night window 01:00-07:00 Cairo, never back to back.
+ // Fawasil: one after every three short recitations, and one after each long night recitation; never two in a row.
+ const anchors=[[3600,"c08"],[9000,"c07"],[14400,"c09"],[19800,"c06"]].map(([t,id])=>({t,id}));
+ const anchored=new Set(anchors.map(a=>a.id));
+ const pools=R.filter(r=>!r.excerpts.some(x=>x.fasl)).map((r,ri)=>({r,list:shuffle(r.excerpts.filter(x=>!anchored.has(x.id)),d*131+ri*17+7),i:0})).filter(P=>P.list.length);
+ const faslIds=["f01","f02"];let fi=d%2;
+ const p=[];let t=0,k=0,ai=0,shorts=0;const lastEnd={};
+ const pushFasl=()=>{const {r,x}=byId[faslIds[fi%2]];fi++;p.push({start:t,len:x.sec,r,x});t+=x.sec};
+ while(t<86400){
+  if(ai<anchors.length&&t>=anchors[ai].t){const {r,x}=byId[anchors[ai].id];p.push({start:t,len:x.sec,r,x});t+=x.sec;ai++;shorts=0;lastEnd[r.id]=t;pushFasl();continue}
+  if(shorts>=3){pushFasl();shorts=0;continue}
+  let P=null;for(let tr=0;tr<pools.length;tr++){const Q=pools[(k+tr)%pools.length];const nextA=ai<anchors.length?byId[anchors[ai].id].r.id:null;if(lastEnd[Q.r.id]!=null&&t-lastEnd[Q.r.id]<2700)continue;if(nextA&&Q.r.id===nextA&&anchors[ai].t-t<2700)continue;P=Q;k+=tr+1;break}
+  if(!P){P=pools[k%pools.length];k++}
+  const x=P.list[P.i%P.list.length];P.i++;p.push({start:t,len:x.sec,r:P.r,x});t+=x.sec;shorts++;lastEnd[P.r.id]=t;
+ }
  for(let m=1;m<p.length;m++){if(p[m-1].x.fasl&&p[m].x.fasl){let q=m+1;while(q<p.length&&p[q].x.fasl)q++;if(q<p.length){const tmp=p[m];p[m]=p[q];p[q]=tmp}}}
  let rt=0;for(let m=0;m<p.length;m++){p[m].start=rt;rt+=p[m].len}
- if(d===dayNum()){const n=nowSec();let i=p.findIndex(it=>n>=it.start&&n<it.start+it.len);if(i<0)i=0;
-  const fi=p.findIndex(it=>it.x.id==="f01");
-  if(fi>=0&&fi!==i+1){const f=p[fi];p.splice(fi,1);if(fi<i)i--;p.splice(i+1,0,f)}
-  if(p[i+2]&&p[i+2].x.fasl){let q=i+3;while(q<p.length&&p[q].x.fasl)q++;if(q<p.length){const tmp=p[i+2];p[i+2]=p[q];p[q]=tmp}}
-  let tt=p[i].start+p[i].len;for(let m=i+1;m<p.length;m++){p[m].start=tt;tt+=p[m].len}}
  planCache={d,p};return p}
 let DEMO_T=0;
 // Review pin (temporary, self-expiring): cycle the newest clips in the app until the deadline, then normal rotation resumes on its own.
