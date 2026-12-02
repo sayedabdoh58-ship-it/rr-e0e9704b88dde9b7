@@ -537,8 +537,10 @@ function xInit(s){
  try{const m=/[&#]adk=([me])/.exec(location.hash);if(m){setTimeout(()=>adkList(m[1]),500);xKV("adk_"+m[1],new Date().toDateString())}}catch(x){}
  window.__adkOpen=k=>{if(k==="m"||k==="e"){adkB.style.display="none";const x=s.querySelector(".xov");if(x)x.remove();adkList(k);xKV("adk_"+k,new Date().toDateString())}};
 }
-function faslSync(s,c,tp){let v=s.querySelector("video.fv");if(!v){v=document.createElement("video");v.className="fv";v.muted=true;v.defaultMuted=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.loop=false;v.src=c.x.video;s.insertBefore(v,s.querySelector(".vig"))}
- if(!v.src.endsWith(c.x.video))v.src=c.x.video;
+const RMT="https://sayedabdoh58-ship-it.github.io/rr-e0e9704b88dde9b7/";
+function faslBg(s){const b=s.querySelector(".bg");const L="audio/fasl_bg.jpg";if(window.__bgRmt){b.style.backgroundImage="url("+RMT+L+")";return}b.style.backgroundImage="url("+L+")";if(window.__bgP)return;window.__bgP=1;const im=new Image();im.onerror=()=>{window.__bgRmt=1;b.style.backgroundImage="url("+RMT+L+")"};im.src=L+"?p=1"}
+function faslSync(s,c,tp){let v=s.querySelector("video.fv");if(!v){v=document.createElement("video");v.className="fv";v.muted=true;v.defaultMuted=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.loop=false;v.addEventListener("error",()=>{if(!window.__useRmt){window.__useRmt=1;v.src=RMT+c.x.video;v.play().catch(()=>{})}});v.src=(window.__useRmt?RMT:"")+c.x.video;s.insertBefore(v,s.querySelector(".vig"))}
+ if(!v.src.endsWith(c.x.video))v.src=(window.__useRmt?RMT:"")+c.x.video;
  const t=Math.min(tp,c.x.sec-0.05);if(Math.abs(v.currentTime-t)>0.6){try{v.currentTime=t}catch(e){}}
  if(v.paused&&t<c.x.sec-0.3){v.play().catch(()=>{})}}
 function live(){clear();
@@ -555,13 +557,13 @@ function live(){clear();
  let A=mk();S.audio=A;
  const lsel=()=>D.languages.map(l=>`<option value="${l.code}" ${l.code===S.lang?"selected":""}>${l.name}</option>`).join("");
  function verseIdx(c,tp){let i=c.x.cues[0][1];for(const cu of c.x.cues){if(tp>=cu[0])i=cu[1];else break}return i}
- function loadClip(c){if(pre&&pre.src&&pre.src.endsWith(c.x.audio)&&!pre.error){const old=A;A=pre;pre=null;preKey=null;S.audio=A;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}dbg("swap preloaded "+c.x.audio)}else{A.src=c.x.audio;dbg("load "+c.x.audio)}
+ function loadClip(c){if(pre&&pre.src&&pre.src.endsWith(c.x.audio)&&!pre.error){const old=A;A=pre;pre=null;preKey=null;S.audio=A;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}dbg("swap preloaded "+c.x.audio)}else{A.src=(window.__useRmt&&c.x.fasl?RMT:"")+c.x.audio;dbg("load "+c.x.audio)}
   const go=()=>{try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}if(wantSound)A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})};
   A.readyState>=1?go():A.addEventListener("loadedmetadata",go,{once:true});A.load&&0}
  function render(st){const c=st.cur,k=c.start+"|"+c.r.id+"|"+c.x.id+"|"+S.lang;
   if(k!==key){const changed=key!==null;key=k;cur=-1;
    TR=c.x.translations[S.lang]||c.x.translations.en||[];AR=c.x.arabic;V0=c.x.v0;window.__META=c.x.meta||null;window.__CV=c.x.verses;
-   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;s.classList.toggle("fasl",!!c.x.fasl);if(c.x.fasl)s.querySelector(".bg").style.backgroundImage="url(audio/fasl_bg.jpg)";
+   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;s.classList.toggle("fasl",!!c.x.fasl);if(c.x.fasl)faslBg(s);
    {const se=$("sur");se.textContent="سورة "+c.x.surahAr;se.style.fontSize="";if(se.clientWidth>0){try{const cx=document.createElement("canvas").getContext("2d");cx.font="26px "+getComputedStyle(se).fontFamily;const w26=cx.measureText(se.textContent).width;if(w26>se.clientWidth-4){se.style.fontSize=Math.max(11,Math.floor(26*(se.clientWidth-4)/w26))+"px"}}catch(x){}}}$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;try{if(window.RR&&window.RR.nowPlaying)window.RR.nowPlaying("سورة "+c.x.surahAr+" — "+c.r.nameAr,c.r.nameAr+" · "+c.x.surahEn)}catch(x){}
    $("rb").innerHTML=plate(c.r);
    $("lg").innerHTML=`<select id="lsel">${lsel()}</select>`;$("lg").querySelector("select").onchange=e=>{S.lang=e.target.value;localStorage.setItem("lang",S.lang)};
@@ -571,7 +573,7 @@ function live(){clear();
   const tp=(wantSound&&A.src&&!A.error&&A.readyState>=1)?A.currentTime:c.off;
   if(dbgBox.style.display!=="none"){try{dbgBox.textContent=DL.slice(-4).join("\n")+"\nclip "+c.x.id+" audio="+A.currentTime.toFixed(1)+" sched="+c.off.toFixed(1)+" hl="+tp.toFixed(1)+" dur="+(A.duration||0).toFixed(1)+" rs="+A.readyState+" paused="+(A.paused?1:0)+" seeking="+(A.seeking?1:0)+" want="+(wantSound?1:0)}catch(e){}}
   if(wantSound&&!A.paused&&Math.abs(A.currentTime-c.off)>4&&A.readyState>1){try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}}
-  if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
+  if(wantSound&&A.error&&Date.now()-lastRetry>3000){lastRetry=Date.now();if(c.x.fasl&&!window.__useRmt){window.__useRmt=1;dbg("fasl audio remote")}dbg("retry after error");const o=A;A=mk();S.audio=A;try{o.removeAttribute("src");o.load()}catch(e){}loadClip(c)}
   if(wantSound&&!window.__rrHold&&A.paused&&!A.ended&&A.src&&A.readyState>=1&&!A.error){A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}if(c.x.fasl){faslSync(s,c,tp);}else{const i=verseIdx(c,tp);if(i!==cur){cur=i;try{const cu=c.x.cues;let kk=-1;for(let j=0;j<cu.length;j++){if(tp>=cu[j][0])kk=j;else break}window.__AN=(c.r.id==="tablawi"&&kk>=0&&c.x.anc&&c.x.anc[kk])||null}catch(e){window.__AN=null}setVerse(s,AR,TR,i,V0);if(window.__META){const m=window.__META[i];if(m){$("sur").textContent="سورة "+m.s;$("sur-en").textContent=m.e;$("sub").textContent=m.r}}fit(s)}hl(c,tp,i);}
   $("badge").innerHTML=`<span class="onair">${U("live")}</span>`;
   const pl=playingNow();if(pl)lastPlay=Date.now();const idle=!pl&&Date.now()-lastPlay>2500;$("note").textContent=idle?U("tap"):"";
