@@ -557,7 +557,7 @@ function live(){clear();
  function render(st){const c=st.cur,k=c.start+"|"+c.r.id+"|"+c.x.id+"|"+S.lang;
   if(k!==key){const changed=key!==null;key=k;cur=-1;
    TR=c.x.translations[S.lang]||c.x.translations.en||[];AR=c.x.arabic;V0=c.x.v0;window.__META=c.x.meta||null;window.__CV=c.x.verses;
-   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;s.classList.toggle("fasl",!!c.x.fasl);if(c.x.fasl)s.querySelector(".bg").style.backgroundImage="url(assets/fasl_bg.jpg)";
+   s.querySelector(".bg").style.backgroundImage=`url(${bgUrl(c.r.theme)})`;s.classList.toggle("fasl",!!c.x.fasl);if(c.x.fasl)s.querySelector(".bg").style.backgroundImage="url(audio/fasl_bg.jpg)";
    {const se=$("sur");se.textContent="سورة "+c.x.surahAr;se.style.fontSize="";if(se.clientWidth>0){try{const cx=document.createElement("canvas").getContext("2d");cx.font="26px "+getComputedStyle(se).fontFamily;const w26=cx.measureText(se.textContent).width;if(w26>se.clientWidth-4){se.style.fontSize=Math.max(11,Math.floor(26*(se.clientWidth-4)/w26))+"px"}}catch(x){}}}$("sur-en").textContent=c.x.surahEn;$("sub").textContent=c.x.verses;try{if(window.RR&&window.RR.nowPlaying)window.RR.nowPlaying("سورة "+c.x.surahAr+" — "+c.r.nameAr,c.r.nameAr+" · "+c.x.surahEn)}catch(x){}
    $("rb").innerHTML=plate(c.r);
    $("lg").innerHTML=`<select id="lsel">${lsel()}</select>`;$("lg").querySelector("select").onchange=e=>{S.lang=e.target.value;localStorage.setItem("lang",S.lang)};
