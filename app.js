@@ -372,6 +372,10 @@ let planCache={d:null,p:null};
 function dayPlan(d){if(planCache.d===d)return planCache.p;
  const R=D.reciters.filter(r=>r.excerpts.length),perms=R.map((r,ri)=>shuffle(r.excerpts.map((_,i)=>i),d*131+ri*17+7)),p=[];let t=0,k=0;
  while(t<86400){const ri=k%R.length,r=R[ri],n=Math.floor(k/R.length),x=r.excerpts[perms[ri][n%r.excerpts.length]];p.push({start:t,len:x.sec,r,x});t+=x.sec;k++}
+ if(d===dayNum()){const n=nowSec();let i=p.findIndex(it=>n>=it.start&&n<it.start+it.len);if(i<0)i=0;
+  const fi=p.findIndex(it=>it.x.id==="f01");
+  if(fi>=0&&fi!==i+1){const f=p[fi];p.splice(fi,1);if(fi<i)i--;p.splice(i+1,0,f);
+   let tt=p[i].start+p[i].len;for(let m=i+1;m<p.length;m++){p[m].start=tt;tt+=p[m].len}}}
  planCache={d,p};return p}
 let DEMO_T=0;
 function liveState(n,d){const dc=q.get('clip');if(dc){let r0,x0;D.reciters.forEach(r=>r.excerpts.forEach(x=>{if(x.id===dc){r0=r;x0=x}}));const c={start:0,len:x0.sec,r:r0,x:x0,off:DEMO_T};return{cur:c,next:{...c,start:x0.sec,wait:x0.sec-DEMO_T},L:[c],i:0}}
