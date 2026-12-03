@@ -382,7 +382,7 @@ let planCache={d:null,p:null};
 function dayPlan(d){if(planCache.d===d)return planCache.p;
  const R=D.reciters.filter(r=>r.excerpts.length),byId={};R.forEach(r=>r.excerpts.forEach(x=>byId[x.id]={r,x}));
  // Sayed 2026-12-02: the four longest clips anchor the night window 01:00-07:00 Cairo, never back to back.
- // Fawasil: one after each long night recitation; never two in a row. (Sayed 2026-12-03, 53665399: no fasl after short recitations.)
+ // Fawasil: one after every three short recitations, and one after each long night recitation; never two in a row.
  const anchors=[[3600,"c08"],[9000,"c07"],[14400,"c09"],[19800,"c06"]].map(([t,id])=>({t,id}));
  const anchored=new Set(anchors.map(a=>a.id));
  const pools=R.filter(r=>!r.excerpts.some(x=>x.fasl)).map((r,ri)=>({r,list:shuffle(r.excerpts.filter(x=>!anchored.has(x.id)),d*131+ri*17+7),i:0})).filter(P=>P.list.length);
@@ -391,6 +391,7 @@ function dayPlan(d){if(planCache.d===d)return planCache.p;
  const pushFasl=()=>{const {r,x}=byId[faslIds[fi%2]];fi++;p.push({start:t,len:x.sec,r,x});t+=x.sec};
  while(t<86400){
   if(ai<anchors.length&&t>=anchors[ai].t){const {r,x}=byId[anchors[ai].id];p.push({start:t,len:x.sec,r,x});t+=x.sec;ai++;shorts=0;lastEnd[r.id]=t;pushFasl();continue}
+  if(shorts>=3){pushFasl();shorts=0;continue}
   let P=null;for(let tr=0;tr<pools.length;tr++){const Q=pools[(k+tr)%pools.length];const nextA=ai<anchors.length?byId[anchors[ai].id].r.id:null;if(lastEnd[Q.r.id]!=null&&t-lastEnd[Q.r.id]<2700)continue;if(nextA&&Q.r.id===nextA&&anchors[ai].t-t<2700)continue;P=Q;k+=tr+1;break}
   if(!P){P=pools[k%pools.length];k++}
   const x=P.list[P.i%P.list.length];P.i++;p.push({start:t,len:x.sec,r:P.r,x});t+=x.sec;shorts++;lastEnd[P.r.id]=t;
