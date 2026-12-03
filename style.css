@@ -207,5 +207,6 @@ html:not(.owner) [data-sched]{display:none!important}
 .stage.fasl .mid,.stage.fasl .rplate{visibility:hidden}
 .stage.fasl .foot .lang{display:none}
 .stage.fasl .tdot{display:none!important}
+.stage.fasl .splate{display:none}
 .stage .hd,.stage .foot{z-index:2}
 .stage.fasl .vig{z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.6) 0,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 80%,rgba(0,0,0,.7) 100%)}
