@@ -356,15 +356,18 @@ function setVerse(s,ar,tr,i,v0){const a=s.querySelector("#arv"),t=s.querySelecto
  return T?'<div>Translation ('+L.name+'): '+T.name+'</div>':''}
 function plate(r){return `<small>${U("reciter")}</small><b>${r.nameAr}</b><em>Sheikh ${r.nameEn}</em>`}
 
-// ---------- Live channel: continuous broadcast, computed from the phone clock + date (no server) ----------
+// ---------- Live channel: continuous broadcast, on Cairo wall time for every listener (no server) ----------
 const q=new URLSearchParams((location.hash.split("&").slice(1)).join("&"));
 const simNow=q.get("now"), simDay=q.get("day"); // test only: #live&now=12:00:10&day=20000
 const t2s=t=>{const p=t.split(":").map(Number);return p[0]*3600+p[1]*60+(p[2]||0)};
 const fmtT=s=>{s=((s%86400)+86400)%86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")};
 const fmtC=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(c).padStart(2,"0")};
 const _t0=Date.now();
-const nowSec=()=>{if(simNow)return t2s(simNow)+(Date.now()-_t0)/1000;const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000};
-const dayNum=()=>{if(simDay)return +simDay;const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+// Sayed 2026-12-03 (52489230): schedule follows Africa/Cairo wall time for everyone; DST-safe via Intl.
+const _czF=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+const _czP=t=>{const p={};_czF.formatToParts(t).forEach(x=>{if(x.type!=="literal")p[x.type]=+x.value});return p};
+const nowSec=()=>{if(simNow)return t2s(simNow)+(Date.now()-_t0)/1000;const t=Date.now(),p=_czP(t);return p.hour*3600+p.minute*60+p.second+(t%1000)/1000};
+const dayNum=()=>{if(simDay)return +simDay;const p=_czP(Date.now());return Math.floor(Date.UTC(p.year,p.month-1,p.day)/864e5)};
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Each day: reciters always rotate in the same order; each reciter's pool is reshuffled from the date.
