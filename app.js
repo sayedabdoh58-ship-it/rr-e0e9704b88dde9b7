@@ -39,7 +39,7 @@ function splash(){clear();const s=el(`<div class="screen splash"><div class="spl
  s.onclick=verse;app.append(s);
  S.timer=setTimeout(verse,3000)} // logo animation plays, then straight into the live channel
 function dur(x){const[m,s]=x.duration.split(":").map(Number);return m*60+s}
-function stop(){clearInterval(S.timer);S.timer=null;if(S.audio){S.audio.pause();S.audio=null}}
+function stop(){clearInterval(S.timer);S.timer=null;window.__rrHold=true;if(S.audio){S.audio.pause();S.audio=null}if(S.preA){try{S.preA.removeAttribute("src");S.preA.load()}catch(e){}S.preA=null}}
 const ORN=`<svg viewBox="0 0 400 34" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="#5a4526" stroke-width="1.6" stroke-linecap="round"><path d="M8 17H150"/><path d="M392 17H250"/><path d="M150 17c10 0 14-9 24-9 8 0 10 7 4 9-6 2-8-5-2-6"/><path d="M250 17c-10 0-14-9-24-9-8 0-10 7-4 9 6 2 8-5 2-6"/><path d="M150 17c10 0 14 9 24 9 8 0 10-7 4-9-6-2-8 5-2 6"/><path d="M250 17c-10 0-14 9-24 9-8 0-10-7-4-9 6-2 8 5 2 6"/><path d="M22 12c14 0 14 10 28 10M22 22c14 0 14-10 28-10" opacity=".7"/><path d="M378 12c-14 0-14 10-28 10M378 22c-14 0-14-10-28-10" opacity=".7"/></g><path d="M200 4l12 13-12 13-12-13z" fill="#8a6a2f" stroke="#4a3818" stroke-width="1.2"/><path d="M200 10l6 7-6 7-6-7z" fill="#f1d58a"/><circle cx="8" cy="17" r="2.5" fill="#8a6a2f"/><circle cx="392" cy="17" r="2.5" fill="#8a6a2f"/></svg>`;
 const bgUrl=id=>`assets/bg_${(themes[id]?id:"basit")}.jpg`;
 function stageHTML(opts){return `<div class="bg"></div><div class="vig"></div>
@@ -586,12 +586,12 @@ function live(){clear();
  let DL=[];try{DL=JSON.parse(localStorage.getItem("dbg")||"[]")}catch(e){}
  const hh=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")};
  const dbg=m=>{DL.push(hh()+" "+m);if(DL.length>40)DL=DL.slice(-40);try{localStorage.setItem("dbg",JSON.stringify(DL))}catch(e){}dbgBox.textContent=DL.slice(-6).join("\n")};
- dbg("launch build8 want="+wantSound);let lastPlay=Date.now(),lastPlayedAt=0,taps=0,tapT=0;const playingNow=()=>{try{return !A.paused&&!A.ended&&A.readyState>=3&&A.currentTime>0}catch(e){return false}};document.addEventListener("visibilitychange",()=>dbg("page "+document.visibilityState));
+ dbg("launch build8 want="+wantSound);let lastPlay=Date.now(),lastPlayedAt=0,taps=0,tapT=0;const playingNow=()=>{try{return !A.paused&&!A.ended&&A.readyState>=3&&A.currentTime>0}catch(e){return false}};if(!window.__visDbg){window.__visDbg=1;document.addEventListener("visibilitychange",()=>dbg("page "+document.visibilityState))}
  const mk=()=>{const e=new Audio();e.preload="auto";["stalled","waiting","error","ended","pause","playing","emptied","abort"].forEach(n=>e.addEventListener(n,()=>{if(e!==A&&n!=="error")return;const f=(e.src||"").split("/").pop();dbg(n+" "+f+" t="+Math.round(e.currentTime)+(e.error?" code"+e.error.code:""));if(n==="playing")errMsg="";if(n==="error")errMsg="Audio error code "+(e.error?e.error.code:"?")+" "+f+" ready="+e.readyState+" net="+e.networkState;if(n==="ended"&&e===A)tick()}));e.addEventListener("timeupdate",()=>{if(e===A&&Date.now()-lastTick>400)tick()});e.addEventListener("play",()=>{try{window.RR&&RR.playing&&RR.playing();dbg("build9 focus grab sent")}catch(x){dbg("build9 focus grab ERR")}});e.addEventListener("pause",()=>{try{if(e!==A||window.__rrHold||!wantSound)return;if(document.hidden||window.__rrSys){window.__rrHold=true;window.__rrSys=false;dbg("sys pause respected");return}window.__rrN=0;setTimeout(window.__rrGo,window.__rrDelay[window.__rrN++])}catch(x){}});return e};
  let A=mk();S.audio=A;
  const lsel=()=>D.languages.map(l=>`<option value="${l.code}" ${l.code===S.lang?"selected":""}>${l.name}</option>`).join("");
  function verseIdx(c,tp){let i=c.x.cues[0][1];for(const cu of c.x.cues){if(tp>=cu[0])i=cu[1];else break}return i}
- function loadClip(c){if(pre&&pre.src&&pre.src.endsWith(c.x.audio)&&!pre.error){const old=A;A=pre;pre=null;preKey=null;S.audio=A;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}dbg("swap preloaded "+c.x.audio)}else{A.src=(window.__useRmt?RMT:"")+c.x.audio;dbg("load "+c.x.audio)}
+ function loadClip(c){if(pre&&pre.src&&pre.src.endsWith(c.x.audio)&&!pre.error){const old=A;A=pre;pre=null;preKey=null;S.audio=A;S.preA=null;try{old.pause();old.removeAttribute("src");old.load()}catch(e){}dbg("swap preloaded "+c.x.audio)}else{A.src=(window.__useRmt?RMT:"")+c.x.audio;dbg("load "+c.x.audio)}
   const go=()=>{try{A.currentTime=Math.min(c.off,(A.duration||1e9)-0.3)}catch(e){}if(wantSound)A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})};
   A.readyState>=1?go():A.addEventListener("loadedmetadata",go,{once:true});A.load&&0}
  function render(st){const c=st.cur,k=c.start+"|"+c.r.id+"|"+c.x.id+"|"+S.lang;
@@ -614,7 +614,7 @@ function live(){clear();
   const pl=playingNow();if(pl){lastPlay=Date.now();lastPlayedAt=lastPlay}const idle=!pl&&Date.now()-lastPlay>2500;$("note").textContent=idle?U("tap"):"";
   $("listen").style.display=idle?"":"none";
   $("nx").innerHTML=`${U("nextUp")}${fmtT(st.next.start)} · ${st.next.r.nameAr} · ${st.next.x.surahAr} <b>(${U("after")}${fmtC(st.next.wait)})</b>`;
-  if(st.next.wait<25&&preKey!==st.next.x.id){preKey=st.next.x.id;if(pre){try{pre.removeAttribute("src");pre.load()}catch(e){}}pre=mk();pre.src=st.next.x.audio}}
+  if(st.next.wait<25&&preKey!==st.next.x.id){preKey=st.next.x.id;if(pre){try{pre.removeAttribute("src");pre.load()}catch(e){}}pre=mk();pre.src=st.next.x.audio;S.preA=pre}}
  A.addEventListener("playing",()=>{errMsg=""});window.__tapStart=()=>{if(!playingNow())$("listen").onclick()};if(!window.__tapBound){window.__tapBound=1;document.addEventListener("pointerdown",()=>{if(window.__tapStart)window.__tapStart()},true)}s.querySelector(".hd").addEventListener("click",e=>{if(e.target.closest("button"))return;const n=Date.now();taps=(n-tapT<2500)?taps+1:1;tapT=n;if(taps>=5){taps=0;dbgBox.style.display=dbgBox.style.display==="none"?"block":"none"}});{let ot=0,oT=0;$("badge").addEventListener("click",()=>{const n=Date.now();ot=(n-oT<3000)?ot+1:1;oT=n;if(ot>=7){ot=0;try{localStorage.setItem("owner",OWN()?"0":"1")}catch(e){}document.documentElement.classList.toggle("owner",OWN());live()}})}$("listen").onclick=()=>{wantSound=true;localStorage.setItem("want","1");const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio))loadClip(st.cur);else{try{A.currentTime=st.cur.off}catch(e){}A.play().catch(e=>{errMsg="Cannot play: "+e.name+" "+e.message;dbg(errMsg)})}};
  window.__live={liveState,nowSec,dayNum,dayPlan};window.__setT=t=>{DEMO_T=t;render(liveState(0))};
 window.__rrHold=false;window.__rrSys=false;window.__rrA=()=>A;
@@ -624,7 +624,7 @@ window.__rrPause=(u)=>{dbg("nativePause u="+u);if(!u&&Date.now()-lastPlayedAt>80
 window.__rrResume=()=>{dbg("nativeResume");window.__rrHold=false;window.__rrUser=false;try{if(!wantSound)return;const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio)){loadClip(st.cur)}else{try{A.currentTime=Math.min(st.cur.off,(A.duration||1e9)-0.3)}catch(e){}A.play().catch(()=>{})}}catch(e){}};
 window.__rrN=0;window.__rrDelay=[1500,4000,10000,30000,60000];
 window.__rrGo=()=>{try{if(!wantSound||window.__rrHold)return;const st=liveState(nowSec());if(!A.src||!A.src.endsWith(st.cur.x.audio)){window.__rrHold=false;loadClip(st.cur)}else{try{A.currentTime=Math.min(st.cur.off,(A.duration||1e9)-0.3)}catch(e){}A.play().then(()=>{window.__rrHold=false}).catch(()=>{if(window.__rrN<window.__rrDelay.length){setTimeout(window.__rrGo,window.__rrDelay[window.__rrN++])}})}}catch(e){}};
-document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="visible"&&window.__rrHold&&!window.__rrUser&&wantSound)window.__rrResume()}catch(e){}},true);
+if(!window.__visRes){window.__visRes=1;document.addEventListener("visibilitychange",()=>{try{if(document.visibilityState==="visible"&&window.__rrHold&&!window.__rrUser&&localStorage.getItem("want")==="1")window.__rrResume()}catch(e){}},true)}
 
 
  const tick=()=>{const n=Date.now();if(lastTick&&n-lastTick>2500)dbg("tick gap "+((n-lastTick)/1000).toFixed(1)+"s");lastTick=n;render(liveState(nowSec()))};tick();S.timer=setInterval(tick,500)}
