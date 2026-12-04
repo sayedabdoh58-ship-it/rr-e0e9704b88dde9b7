@@ -8,13 +8,13 @@
   "afterReciter": [
     {
       "reciter": "ismail",
-      "clip": "f04",
+      "clip": "f05",
       "minGapSec": 10800
     }
   ],
   "clips": [
     {
-      "id": "f04",
+      "id": "f05",
       "reciterId": "shaashaei",
       "nameAr": "الشيخ عبد الفتاح الشعشاعي",
       "nameEn": "Abdel Fattah El-Shaashaei",
@@ -23,8 +23,8 @@
       "verses": "50:1-11",
       "sec": 575,
       "duration": "9:35",
-      "video": "audio/fasl_f04.mp4",
-      "audio": "audio/f04.mp3"
+      "video": "audio/fasl_f05.mp4",
+      "audio": "audio/f05.mp3"
     }
   ]
 }
