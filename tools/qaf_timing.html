@@ -3,99 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ضبط توقيت التظليل — سورة ق</title>
+<title>التظليل بإيدك — سورة ق</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:160px}
-header{padding:10px 14px;background:#161b22;border-bottom:1px solid #30363d;position:sticky;top:0;z-index:5}
-h1{font-size:16px;margin:0;font-weight:600}
-.sub{font-size:12px;color:#8b949e;margin-top:3px;line-height:1.5}
-.pad{padding:12px 14px}
-#player{background:#161b22;border-bottom:1px solid #30363d;padding:10px 14px;position:sticky;top:64px;z-index:4}
-.row{display:flex;align-items:center;gap:10px}
-button{font-family:inherit;font-size:15px;border-radius:10px;border:1px solid #30363d;background:#21262d;color:#e6edf3;padding:10px 14px}
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:110px}
+header{padding:8px 12px;background:#161b22;border-bottom:1px solid #30363d;position:sticky;top:0;z-index:6}
+h1{font-size:15px;margin:0;font-weight:600}
+.sub{font-size:11px;color:#8b949e;margin-top:2px;line-height:1.45}
+#player{background:#161b22;border-bottom:1px solid #30363d;padding:8px 12px;position:sticky;top:52px;z-index:5}
+.row{display:flex;align-items:center;gap:8px}
+button{font-family:inherit;font-size:14px;border-radius:9px;border:1px solid #30363d;background:#21262d;color:#e6edf3;padding:9px 12px}
 button:active{background:#30363d}
-#play{min-width:96px;font-weight:600;background:#238636;border-color:#2ea043}
-#time{font-variant-numeric:tabular-nums;font-size:13px;color:#8b949e;min-width:96px;text-align:center}
-input[type=range]{width:100%;accent-color:#2ea043;margin:8px 0 0}
-.modes{display:flex;gap:8px;margin-top:10px}
-.modes button{flex:1;font-size:13px;padding:8px}
-.modes button.on{background:#1f6feb;border-color:#1f6feb;font-weight:600}
-#panel{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:12px;margin-top:10px}
-#vno{font-size:12px;color:#8b949e}
-#ar{font-size:23px;line-height:1.9;margin:8px 0;font-family:"Amiri Quran","Traditional Arabic",serif}
-.pill{display:inline-block;text-align:left;font-size:15px;line-height:1.6;color:#7d8590;padding:2px 5px;margin:2px 0;border-radius:6px}
-.pill.now{color:#0d1117;background:#3fb950;font-weight:600}
-.pill.done{color:#c9d1d9}
-#hint{font-size:12px;color:#8b949e;margin-top:8px;line-height:1.5}
-#markwrap{position:fixed;bottom:0;right:0;left:0;padding:10px 12px 14px;background:linear-gradient(#0d1117cc,#0d1117 30%);border-top:1px solid #30363d}
-#mark{width:100%;font-size:19px;font-weight:700;padding:18px;background:#238636;border-color:#2ea043}
-#mark:active{background:#2ea043}
-.nudges{display:flex;gap:8px;margin-top:8px}
-.nudges button{flex:1;font-size:14px;padding:11px 4px}
-.nudges #save{background:#1f6feb;border-color:#1f6feb;font-weight:600}
-#list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.mk{display:flex;align-items:center;gap:8px;background:#161b22;border:1px solid #30363d;border-radius:9px;padding:8px 10px;font-size:13px}
-.mk .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mk .tt{font-variant-numeric:tabular-nums;color:#3fb950;font-weight:600}
-.mk button{padding:4px 8px;font-size:12px;background:#21262d}
-#exp{display:flex;gap:8px;margin-top:12px}
-#exp button{flex:1}
-#out{width:100%;height:96px;margin-top:8px;background:#0d1117;color:#8b949e;border:1px solid #30363d;border-radius:8px;font-family:ui-monospace,monospace;font-size:11px;direction:ltr;padding:8px}
-.note{font-size:12px;color:#8b949e;line-height:1.6;margin-top:10px}
-#toast{position:fixed;bottom:120px;right:50%;transform:translateX(50%);background:#3fb950;color:#0d1117;font-weight:700;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#play{min-width:88px;font-weight:700;background:#238636;border-color:#2ea043}
+#time{font-variant-numeric:tabular-nums;font-size:12px;color:#8b949e;min-width:90px;text-align:center}
+input[type=range]{width:100%;accent-color:#2ea043;margin:6px 0 0}
+#now{font-size:12px;color:#3fb950;margin-top:6px;min-height:16px}
+#jump{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:#8b949e}
+select{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:6px;font-family:inherit;font-size:13px}
+.vs{padding:10px 12px;border-bottom:1px solid #21262d}
+.vs.active{background:#11202c}
+.vn{font-size:11px;color:#8b949e}
+.ar{font-size:20px;line-height:1.85;margin:4px 0;font-family:"Amiri Quran","Traditional Arabic",serif}
+.chips{direction:ltr;text-align:left}
+.pill{display:inline-block;font-size:14px;line-height:1.5;color:#8b949e;padding:3px 6px;margin:2px 0;border-radius:7px;border:1px dashed transparent}
+.pill.marked{color:#c9d1d9;border-color:#30363d}
+.pill.now{color:#0d1117;background:#3fb950;font-weight:700}
+#bar{position:fixed;bottom:0;right:0;left:0;background:#0d1117;border-top:1px solid #30363d;padding:8px 10px 12px}
+#bar .row{gap:6px}
+#bar button{flex:1;font-size:13px;padding:11px 4px}
+#bar #save{background:#1f6feb;border-color:#1f6feb;font-weight:700;flex:1.4}
+#out{width:100%;height:64px;margin-top:6px;background:#161b22;color:#8b949e;border:1px solid #30363d;border-radius:8px;font-family:ui-monospace,monospace;font-size:10px;direction:ltr;padding:6px}
+#toast{position:fixed;bottom:150px;right:50%;transform:translateX(50%);background:#3fb950;color:#0d1117;font-weight:700;padding:9px 16px;border-radius:18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
 <header>
   <h1>التظليل بإيدك — سورة ق</h1>
-  <div class="sub">شغّل الصوت، وكل ما التظليل يتأخر أو يتقدم دوس الزر الأخضر عشان تحرّكه للجزء اللي بعده في اللحظة الصح. تقدر ترجع لأي جزء وتظبطه، وتحفظ في أي وقت.</div>
+  <div class="sub">شغّل الصوت. أي جزء من الترجمة تدوس عليه بيتظلل من اللحظة اللي إنت واقف فيها — قدّام أو ورا، أي آية، وتكرار براحتك. دوس «حفظ» وابعتلي النص.</div>
 </header>
 
 <div id="player">
   <div class="row">
     <button id="play">▶ تشغيل</button>
     <div id="time">0:00 / 0:00</div>
+    <button id="undo" title="تراجع">↶</button>
   </div>
   <input id="seek" type="range" min="0" max="100" step="0.1" value="0">
-  <div class="modes">
-    <button data-mode="chip" class="on">التظليل</button>
-    <button data-mode="verse">بدايات الآيات</button>
+  <div id="now">—</div>
+  <div id="jump">
+    <span>روح لآية:</span>
+    <select id="sel"></select>
+    <label style="margin-inline-start:auto"><input type="checkbox" id="follow" checked> يتابع الصوت</label>
   </div>
 </div>
 
-<div class="pad">
-  <div id="panel">
-    <div id="vno">—</div>
-    <div id="ar"></div>
-    <div id="chips" dir="ltr"></div>
-    <div id="hint"></div>
-  </div>
+<div id="list"></div>
 
-  <div id="list"></div>
-
-  <div id="exp">
-    <button id="copy">انسخ النتيجة</button>
-    <button id="share">شارك</button>
-    <button id="reset">مسح الكل</button>
-  </div>
-  <textarea id="out" readonly placeholder="النتيجة هتظهر هنا بعد الحفظ"></textarea>
-  <div class="note">
-    «التظليل»: بتسجّل بداية كل جزء من الترجمة — ده اللي بيتحكم في حركة التظليل.<br>
-    «بدايات الآيات»: بداية كل آية بس (أسرع، ٤٥ ضغطة).<br>
-    اضغط «حفظ» وابعتلي النص اللي تحت بالنسخ واللصق في تليجرام.
-  </div>
-</div>
-
-<div id="markwrap">
-  <button id="mark">حرّك التظليل</button>
-  <div class="nudges">
+<div id="bar">
+  <div class="row">
     <button id="minus">−0.3s</button>
-    <button id="undo">تراجع</button>
     <button id="plus">+0.3s</button>
+    <button id="copy">نسخ</button>
+    <button id="reset">مسح</button>
     <button id="save">حفظ</button>
   </div>
+  <textarea id="out" readonly placeholder="النتيجة تظهر هنا بعد الحفظ"></textarea>
 </div>
 <div id="toast"></div>
 
@@ -104,82 +77,75 @@ input[type=range]{width:100%;accent-color:#2ea043;margin:8px 0 0}
 const VERSES=[{"n":1,"ar":"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قٓ ۚ وَٱلْقُرْءَانِ ٱلْمَجِيدِ","en":"Qaf. By the honored Qur'an...","chips":["Qaf.","By the honored Qur'an..."],"nohl":true},{"n":2,"ar":"بَلْ عَجِبُوٓا۟ أَن جَآءَهُم مُّنذِرٌۭ مِّنْهُمْ فَقَالَ ٱلْكَٰفِرُونَ هَٰذَا شَىْءٌ عَجِيبٌ","en":"But they wonder that there has come to them a warner from among themselves, and the disbelievers say, \"This is an amazing thing.","chips":["But they wonder that there has come","to them a warner from among themselves,","and the disbelievers say, \"This is an amazing thing."],"nohl":false},{"n":3,"ar":"أَءِذَا مِتْنَا وَكُنَّا تُرَابًۭا ۖ ذَٰلِكَ رَجْعٌۢ بَعِيدٌۭ","en":"When we have died and have become dust, [we will return to life]? That is a distant return.\"","chips":["When we have died","and have become dust, [wewill returnto life]?","That is a distant return.\""],"nohl":false},{"n":4,"ar":"قَدْ عَلِمْنَا مَا تَنقُصُ ٱلْأَرْضُ مِنْهُمْ ۖ وَعِندَنَا كِتَٰبٌ حَفِيظٌۢ","en":"We know what the earth diminishes of them, and with Us is a retaining record.","chips":["We know what the earth diminishes of them,","and with Us is a retaining record."],"nohl":false},{"n":5,"ar":"بَلْ كَذَّبُوا۟ بِٱلْحَقِّ لَمَّا جَآءَهُمْ فَهُمْ فِىٓ أَمْرٍۢ مَّرِيجٍ","en":"But they denied the truth when it came to them, so they are in a confused condition.","chips":["But they denied the truth","when it came to them,","so they are in a confused condition."],"nohl":false},{"n":6,"ar":"أَفَلَمْ يَنظُرُوٓا۟ إِلَى ٱلسَّمَآءِ فَوْقَهُمْ كَيْفَ بَنَيْنَٰهَا وَزَيَّنَّٰهَا وَمَا لَهَا مِن فُرُوجٍۢ","en":"Have they not looked at the heaven above them - how We structured it and adorned it and [how] it has no rifts?","chips":["Have they not looked at the heaven above","them - how We structured","it and adorned it and [how] it has no rifts?"],"nohl":false},{"n":7,"ar":"وَٱلْأَرْضَ مَدَدْنَٰهَا وَأَلْقَيْنَا فِيهَا رَوَٰسِىَ وَأَنۢبَتْنَا فِيهَا مِن كُلِّ زَوْجٍۭ بَهِيجٍۢ","en":"And the earth - We spread it out and cast therein firmly set mountains and made grow therein [something] of every beautiful kind,","chips":["And the earth - We spread","it out and cast therein firmly set mountains","and made grow therein [something] of every beautiful kind,"],"nohl":false},{"n":8,"ar":"تَبْصِرَةًۭ وَذِكْرَىٰ لِكُلِّ عَبْدٍۢ مُّنِيبٍۢ","en":"Giving insight and a reminder for every servant who turns [to Allah].","chips":["Giving insight","and a reminder for every servant who turns[to Allah]."],"nohl":false},{"n":9,"ar":"وَنَزَّلْنَا مِنَ ٱلسَّمَآءِ مَآءًۭ مُّبَٰرَكًۭا فَأَنۢبَتْنَا بِهِۦ جَنَّٰتٍۢ وَحَبَّ ٱلْحَصِيدِ","en":"And We have sent down blessed rain from the sky and made grow thereby gardens and grain from the harvest","chips":["And We have sent down blessed rain","from the sky and made grow thereby gardens","and grain from the harvest"],"nohl":false},{"n":10,"ar":"وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ","en":"And lofty palm trees having fruit arranged in layers -","chips":["And lofty palm trees having fruit arranged","in layers -"],"nohl":false},{"n":11,"ar":"رِّزْقًۭا لِّلْعِبَادِ ۖ وَأَحْيَيْنَا بِهِۦ بَلْدَةًۭ مَّيْتًۭا ۚ كَذَٰلِكَ ٱلْخُرُوجُ","en":"As provision for the servants, and We have given life thereby to a dead land. Thus is the resurrection.","chips":["As provision for the servants,","and We have given life","thereby to a dead land.","Thus is the resurrection."],"nohl":false},{"n":12,"ar":"كَذَّبَتْ قَبْلَهُمْ قَوْمُ نُوحٍۢ وَأَصْحَٰبُ ٱلرَّسِّ وَثَمُودُ","en":"The people of Noah denied before them, and the companions of the well and Thamud","chips":["The people of Noah denied before them,","and the companions of the well and Thamud"],"nohl":false},{"n":13,"ar":"وَعَادٌۭ وَفِرْعَوْنُ وَإِخْوَٰنُ لُوطٍۢ","en":"And 'Aad and Pharaoh and the brothers of Lot","chips":["And 'Aad and Pharaoh and the brothers of Lot"],"nohl":true},{"n":14,"ar":"وَأَصْحَٰبُ ٱلْأَيْكَةِ وَقَوْمُ تُبَّعٍۢ ۚ كُلٌّۭ كَذَّبَ ٱلرُّسُلَ فَحَقَّ وَعِيدِ","en":"And the companions of the thicket and the people of Tubba'. All denied the messengers, so My threat was justly fulfilled.","chips":["And the companions","of the thicket and the people of Tubba'.","All denied the messengers,","so My threat was justly fulfilled."],"nohl":false},{"n":15,"ar":"أَفَعَيِينَا بِٱلْخَلْقِ ٱلْأَوَّلِ ۚ بَلْ هُمْ فِى لَبْسٍۢ مِّنْ خَلْقٍۢ جَدِيدٍۢ","en":"Did We fail in the first creation? But they are in confusion over a new creation.","chips":["Did We fail in the first creation?","But they are in confusion over a new creation."],"nohl":false},{"n":16,"ar":"وَلَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ وَنَعْلَمُ مَا تُوَسْوِسُ بِهِۦ نَفْسُهُۥ ۖ وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ ٱلْوَرِيدِ","en":"And We have already created man and know what his soul whispers to him, and We are closer to him than [his] jugular vein","chips":["And We have already created man","and know what his soul whispers to him,","and We are closer to him than [his] jugular vein"],"nohl":false},{"n":17,"ar":"إِذْ يَتَلَقَّى ٱلْمُتَلَقِّيَانِ عَنِ ٱلْيَمِينِ وَعَنِ ٱلشِّمَالِ قَعِيدٌۭ","en":"When the two receivers receive, seated on the right and on the left.","chips":["When the two receivers receive,","seated on the right and on the left."],"nohl":false},{"n":18,"ar":"مَّا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌۭ","en":"Man does not utter any word except that with him is an observer prepared [to record].","chips":["Man does not utter any word except","that with him is an observer prepared[to record]."],"nohl":false},{"n":19,"ar":"وَجَآءَتْ سَكْرَةُ ٱلْمَوْتِ بِٱلْحَقِّ ۖ ذَٰلِكَ مَا كُنتَ مِنْهُ تَحِيدُ","en":"And the intoxication of death will bring the truth; that is what you were trying to avoid.","chips":["And the intoxication of death","will bring the truth;","that is what you were trying to avoid."],"nohl":false},{"n":20,"ar":"وَنُفِخَ فِى ٱلصُّورِ ۚ ذَٰلِكَ يَوْمُ ٱلْوَعِيدِ","en":"And the Horn will be blown. That is the Day of [carrying out] the threat.","chips":["And the Horn will be blown.","That is the Day of [carrying out] the threat."],"nohl":false},{"n":21,"ar":"وَجَآءَتْ كُلُّ نَفْسٍۢ مَّعَهَا سَآئِقٌۭ وَشَهِيدٌۭ","en":"And every soul will come, with it a driver and a witness.","chips":["And every soul will come,","with it a driver and a witness."],"nohl":false},{"n":22,"ar":"لَّقَدْ كُنتَ فِى غَفْلَةٍۢ مِّنْ هَٰذَا فَكَشَفْنَا عَنكَ غِطَآءَكَ فَبَصَرُكَ ٱلْيَوْمَ حَدِيدٌۭ","en":"[It will be said], \"You were certainly in unmindfulness of this, and We have removed from you your cover, so your sight, this Day, is sharp.\"","chips":["[It will be said],\"You were certainly in unmindfulness of this,","and We have removed from you your cover,","so your sight, this Day, is sharp.\""],"nohl":false},{"n":23,"ar":"وَقَالَ قَرِينُهُۥ هَٰذَا مَا لَدَىَّ عَتِيدٌ","en":"And his companion, [the angel], will say, \"This [record] is what is with me, prepared.\"","chips":["And his companion, [the angel],","will say, \"This [record] is what is with me, prepared.\""],"nohl":false},{"n":24,"ar":"أَلْقِيَا فِى جَهَنَّمَ كُلَّ كَفَّارٍ عَنِيدٍۢ","en":"[Allah will say], \"Throw into Hell every obstinate disbeliever,","chips":["[Allah will say],\"Throw into Hell every obstinate disbeliever,"],"nohl":true},{"n":25,"ar":"مَّنَّاعٍۢ لِّلْخَيْرِ مُعْتَدٍۢ مُّرِيبٍ","en":"Preventer of good, aggressor, and doubter,","chips":["Preventer of good, aggressor, and doubter,"],"nohl":true},{"n":26,"ar":"ٱلَّذِى جَعَلَ مَعَ ٱللَّهِ إِلَٰهًا ءَاخَرَ فَأَلْقِيَاهُ فِى ٱلْعَذَابِ ٱلشَّدِيدِ","en":"Who made [as equal] with Allah another deity; then throw him into the severe punishment.\"","chips":["Who made[as equal] with Allah another deity;","then throw him into the severe punishment.\""],"nohl":false},{"n":27,"ar":"۞ قَالَ قَرِينُهُۥ رَبَّنَا مَآ أَطْغَيْتُهُۥ وَلَٰكِن كَانَ فِى ضَلَٰلٍۭ بَعِيدٍۢ","en":"His [devil] companion will say, \"Our Lord, I did not make him transgress, but he [himself] was in extreme error.\"","chips":["His [devil] companion will say, \"Our Lord,","I did not make him transgress,","but he [himself] was in extreme error.\""],"nohl":false},{"n":28,"ar":"قَالَ لَا تَخْتَصِمُوا۟ لَدَىَّ وَقَدْ قَدَّمْتُ إِلَيْكُم بِٱلْوَعِيدِ","en":"[Allah] will say, \"Do not dispute before Me, while I had already presented to you the warning.","chips":["[Allah] will say, \"Do not dispute before Me,","while I had already presented","to you the warning."],"nohl":false},{"n":29,"ar":"مَا يُبَدَّلُ ٱلْقَوْلُ لَدَىَّ وَمَآ أَنَا۠ بِظَلَّٰمٍۢ لِّلْعَبِيدِ","en":"The word will not be changed with Me, and never will I be unjust to the servants.\"","chips":["The word will not be changed with Me,","and never will I be unjust","to the servants.\""],"nohl":false},{"n":30,"ar":"يَوْمَ نَقُولُ لِجَهَنَّمَ هَلِ ٱمْتَلَأْتِ وَتَقُولُ هَلْ مِن مَّزِيدٍۢ","en":"On the Day We will say to Hell, \"Have you been filled?\" and it will say, \"Are there some more,\"","chips":["On the Day","We will say to Hell, \"Have you been filled?\"","and it will say, \"Are there some more,\""],"nohl":false},{"n":31,"ar":"وَأُزْلِفَتِ ٱلْجَنَّةُ لِلْمُتَّقِينَ غَيْرَ بَعِيدٍ","en":"And Paradise will be brought near to the righteous, not far,","chips":["And Paradise will be brought near","to the righteous, not far,"],"nohl":false},{"n":32,"ar":"هَٰذَا مَا تُوعَدُونَ لِكُلِّ أَوَّابٍ حَفِيظٍۢ","en":"[It will be said], \"This is what you were promised - for every returner [to Allah] and keeper [of His covenant]","chips":["[It will be said],","\"This is what you were promised","- for every returner","[to Allah] and keeper[of His covenant]"],"nohl":false},{"n":33,"ar":"مَّنْ خَشِىَ ٱلرَّحْمَٰنَ بِٱلْغَيْبِ وَجَآءَ بِقَلْبٍۢ مُّنِيبٍ","en":"Who feared the Most Merciful unseen and came with a heart returning [in repentance].","chips":["Who feared the Most Merciful","unseen and came with a heart returning [in repentance]."],"nohl":false},{"n":34,"ar":"ٱدْخُلُوهَا بِسَلَٰمٍۢ ۖ ذَٰلِكَ يَوْمُ ٱلْخُلُودِ","en":"Enter it in peace. This is the Day of Eternity.\"","chips":["Enter it in peace.","This is the Day of Eternity.\""],"nohl":false},{"n":35,"ar":"لَهُم مَّا يَشَآءُونَ فِيهَا وَلَدَيْنَا مَزِيدٌۭ","en":"They will have whatever they wish therein, and with Us is more.","chips":["They will have whatever they wish therein,","and with Us is more."],"nohl":false},{"n":36,"ar":"وَكَمْ أَهْلَكْنَا قَبْلَهُم مِّن قَرْنٍ هُمْ أَشَدُّ مِنْهُم بَطْشًۭا فَنَقَّبُوا۟ فِى ٱلْبِلَٰدِ هَلْ مِن مَّحِيصٍ","en":"And how many a generation before them did We destroy who were greater than them in [striking] power and had explored throughout the lands. Is there any place of escape?","chips":["And how many a generation","before them did We destroy","who were greater than them","in [striking] power and had explored throughout the lands.","Is there any place of escape?"],"nohl":false},{"n":37,"ar":"إِنَّ فِى ذَٰلِكَ لَذِكْرَىٰ لِمَن كَانَ لَهُۥ قَلْبٌ أَوْ أَلْقَى ٱلسَّمْعَ وَهُوَ شَهِيدٌۭ","en":"Indeed in that is a reminder for whoever has a heart or who listens while he is present [in mind].","chips":["Indeed","in that is a reminder for whoever has a heart","or who listens while he is present [in mind]."],"nohl":false},{"n":38,"ar":"وَلَقَدْ خَلَقْنَا ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ وَمَا بَيْنَهُمَا فِى سِتَّةِ أَيَّامٍۢ وَمَا مَسَّنَا مِن لُّغُوبٍۢ","en":"And We did certainly create the heavens and earth and what is between them in six days, and there touched Us no weariness.","chips":["And We did certainly create the heavens","and earth","and what is between them in six days,","and there touched Us no weariness."],"nohl":false},{"n":39,"ar":"فَٱصْبِرْ عَلَىٰ مَا يَقُولُونَ وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ ٱلشَّمْسِ وَقَبْلَ ٱلْغُرُوبِ","en":"So be patient, [O Muhammad], over what they say and exalt [Allah] with praise of your Lord before the rising of the sun and before its setting,","chips":["So be patient, [O Muhammad],","over what they say and exalt [Allah] with praise","of your Lord before the rising of the sun","and before its setting,"],"nohl":false},{"n":40,"ar":"وَمِنَ ٱلَّيْلِ فَسَبِّحْهُ وَأَدْبَٰرَ ٱلسُّجُودِ","en":"And [in part] of the night exalt Him and after prostration.","chips":["And [in part] of the night exalt Him","and after prostration."],"nohl":false},{"n":41,"ar":"وَٱسْتَمِعْ يَوْمَ يُنَادِ ٱلْمُنَادِ مِن مَّكَانٍۢ قَرِيبٍۢ","en":"And listen on the Day when the Caller will call out from a place that is near -","chips":["And listen on the Day","when the Caller will call out","from a place that is near -"],"nohl":false},{"n":42,"ar":"يَوْمَ يَسْمَعُونَ ٱلصَّيْحَةَ بِٱلْحَقِّ ۚ ذَٰلِكَ يَوْمُ ٱلْخُرُوجِ","en":"The Day they will hear the blast [of the Horn] in truth. That is the Day of Emergence [from the graves].","chips":["The Day they will hear the blast","[of the Horn] in truth.","That is the Day of Emergence[from the graves]."],"nohl":false},{"n":43,"ar":"إِنَّا نَحْنُ نُحْىِۦ وَنُمِيتُ وَإِلَيْنَا ٱلْمَصِيرُ","en":"Indeed, it is We who give life and cause death, and to Us is the destination","chips":["Indeed, it is We who give life and cause death,","and to Us is the destination"],"nohl":false},{"n":44,"ar":"يَوْمَ تَشَقَّقُ ٱلْأَرْضُ عَنْهُمْ سِرَاعًۭا ۚ ذَٰلِكَ حَشْرٌ عَلَيْنَا يَسِيرٌۭ","en":"On the Day the earth breaks away from them [and they emerge] rapidly; that is a gathering easy for Us.","chips":["On the Day the earth breaks away","from them [and they emerge] rapidly;","that is a gathering easy for Us."],"nohl":false},{"n":45,"ar":"نَّحْنُ أَعْلَمُ بِمَا يَقُولُونَ ۖ وَمَآ أَنتَ عَلَيْهِم بِجَبَّارٍۢ ۖ فَذَكِّرْ بِٱلْقُرْءَانِ مَن يَخَافُ وَعِيدِ","en":"We are most knowing of what they say, and you are not over them a tyrant. But remind by the Qur'an whoever fears My threat.","chips":["We are most knowing","of what they say, and you are not over them a tyrant.","But remind by the Qur'an whoever fears My threat."],"nohl":false}];
 const a=document.getElementById('a');
 const $=id=>document.getElementById(id);
-let mode='chip';
-let state=JSON.parse(localStorage.getItem('qaf_timing_v2')||'{}');
-if(!state.verse)state.verse={marks:[],pos:0};
-if(!state.chip)state.chip={marks:[],pos:0};
-if(!state.mode)state.mode='chip';
-mode=state.mode;
-
-function targets(m){
-  if(m==='verse')return VERSES.map(v=>({v:v.n,ci:0,chip:v.chips[0]||'',nohl:v.nohl}));
-  const t=[];
-  for(const v of VERSES){
-    if(v.nohl){t.push({v:v.n,ci:0,chip:v.chips[0]||'',nohl:true});continue}
-    v.chips.forEach((c,i)=>t.push({v:v.n,ci:i,chip:c,nohl:false}));
-  }
-  return t;
-}
-function save(){localStorage.setItem('qaf_timing_v2',JSON.stringify(state))}
+let state=JSON.parse(localStorage.getItem('qaf_timing_v3')||'{}');
+let marks=state.marks||[];       // [{v,chip,t}]
+if(!marks.length){marks=[{v:1,chip:0,t:0}];}   // seed: highlight starts on the first part at 0:00
+let tapOrder=state.tapOrder||[];
+function save(){localStorage.setItem('qaf_timing_v3',JSON.stringify({marks:marks,tapOrder:tapOrder}))}
 function fmt(t){t=Math.max(0,t||0);const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')}
-function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1400)}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1300)}
+const verseOf=n=>VERSES.find(v=>v.n===n);
 
-function render(){
-  const T=targets(mode), st=state[mode];
-  const done=st.pos>=T.length;
-  const cur=T[Math.min(st.pos,T.length-1)];
-  const verse=VERSES.find(v=>v.n===(cur?cur.v:45));
-  $('vno').textContent=done?'خلصت كل النقط — اضغط حفظ':('الآية '+cur.v+(cur.nohl?' (كتلة واحدة)':' • جزء '+((cur.ci||0)+1)+' من '+(verse?verse.chips.length:1))+' — نقطة '+(st.pos+1)+' من '+T.length);
-  $('ar').textContent=verse?verse.ar:'';
-  const chips=$('chips');chips.innerHTML='';
-  const marksByTarget={};st.marks.forEach(mk=>{marksByTarget[mk.i]=mk.t});
-  if(verse){
-    // index of first target for this verse
-    let base=0;for(const t of T){if(t.v===verse.n){break}base++}
-    verse.chips.forEach((c,i)=>{
-      const p=document.createElement('span');
-      const ti=base+i;
-      const isNow=!cur.nohl&&cur.v===verse.n&&cur.ci===i;
-      p.className='pill'+(isNow?' now':(marksByTarget[ti]!==undefined?' done':''));
-      p.textContent=c+' ';
-      p.onclick=()=>{st.pos=Math.min(ti,T.length-1);save();render()};
-      chips.appendChild(p);
-    });
-  }
-  $('hint').textContent=done?'':(cur.nohl?'الآية دي بتظهر كتلة واحدة (مش بتتظلل): سجّل بدايتها بس.':'دوس «حرّك التظليل» في اللحظة اللي الجزء الملوّن المفروض يبدأ فيها. تقدر تدوس على أي جزء فوق عشان ترجع له.');
-  $('mark').textContent=mode==='chip'?'حرّك التظليل':'سجّل بداية الآية';
-  const list=$('list');list.innerHTML='';
-  st.marks.forEach((mk,i)=>{
-    const d=document.createElement('div');d.className='mk';
-    const lbl=document.createElement('span');lbl.className='lbl';
-    const tg=T[mk.i];
-    lbl.textContent='آية '+(tg?tg.v:'?')+(tg&&!tg.nohl?' • جزء '+((tg.ci||0)+1):'');
-    const tt=document.createElement('span');tt.className='tt';tt.textContent=fmt(mk.t);
-    const jump=document.createElement('button');jump.textContent='انتقل';
-    jump.onclick=()=>{a.currentTime=mk.t;if(a.paused)a.play()};
-    const del=document.createElement('button');del.textContent='✕';
-    del.onclick=()=>{st.marks.splice(i,1);st.pos=Math.max(0,st.pos-1);save();render()};
-    d.append(lbl,tt,jump,del);list.appendChild(d);
+// build the list once
+const list=$('list');
+for(const v of VERSES){
+  const d=document.createElement('div');d.className='vs';d.id='vs'+v.n;
+  const vn=document.createElement('div');vn.className='vn';
+  vn.textContent='الآية '+v.n+(v.nohl?' • كتلة واحدة':'');
+  const ar=document.createElement('div');ar.className='ar';ar.textContent=v.ar;
+  const ch=document.createElement('div');ch.className='chips';ch.dir='ltr';
+  v.chips.forEach((c,i)=>{
+    const p=document.createElement('span');
+    p.className='pill';p.dataset.v=v.n;p.dataset.i=i;p.textContent=c+' ';
+    p.onclick=()=>tap(v.n,i,p);
+    ch.appendChild(p);
   });
-  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  d.append(vn,ar,ch);list.appendChild(d);
+}
+const sel=$('sel');
+for(const v of VERSES){const o=document.createElement('option');o.value=v.n;o.textContent='آية '+v.n;sel.appendChild(o)}
+sel.onchange=()=>{const el=$('vs'+sel.value);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+
+function tap(vn,ci,el){
+  const t=Math.round(a.currentTime*100)/100;
+  const dup=marks.find(m=>m.v===vn&&m.chip===ci&&Math.abs(m.t-t)<0.4);
+  if(dup){toast('مسجّل بالفعل');return}
+  const m={v:vn,chip:ci,t:t};
+  marks.push(m);tapOrder.push(m);marks.sort((x,y)=>x.t-y.t);save();render();
+  if(navigator.vibrate)navigator.vibrate(12);
+  toast('آية '+vn+' • جزء '+(ci+1)+' @ '+fmt(t));
 }
 
-$('mark').onclick=()=>{
-  const st=state[mode];
-  if(st.pos>=targets(mode).length){toast('خلصت — اضغط حفظ');return}
-  st.marks.push({i:st.pos,t:Math.round(a.currentTime*100)/100});
-  st.pos++;save();render();
-  if(navigator.vibrate)navigator.vibrate(12);
-};
-$('undo').onclick=()=>{const st=state[mode];if(!st.marks.length)return;st.marks.pop();st.pos=Math.max(0,st.pos-1);save();render()};
-function nudge(d){const st=state[mode];if(!st.marks.length)return;const m=st.marks[st.marks.length-1];m.t=Math.max(0,Math.round((m.t+d)*100)/100);save();render()}
+let lastActive=null;
+function activeMark(){
+  let cur=null;
+  for(const m of marks){if(m.t<=a.currentTime+0.05)cur=m;else break}
+  return cur;
+}
+function render(){
+  const cur=activeMark();
+  document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('now');p.classList.remove('marked')});
+  for(const m of marks){const p=document.querySelector('.pill[data-v="'+m.v+'"][data-i="'+m.chip+'"]');if(p)p.classList.add('marked')}
+  if(cur){
+    const p=document.querySelector('.pill[data-v="'+cur.v+'"][data-i="'+cur.chip+'"]');
+    if(p){p.classList.add('now');
+      if($('follow').checked&&lastActive!==cur.v+':'+cur.chip){
+        const vs=$('vs'+cur.v); if(vs)vs.scrollIntoView({behavior:'smooth',block:'center'});
+      }}
+    $('now').textContent='دلوقتي: آية '+cur.v+' • جزء '+(cur.chip+1)+' — '+fmt(cur.t)+'  (عدد النقط: '+marks.length+')';
+    lastActive=cur.v+':'+cur.chip;
+  }else{
+    $('now').textContent=marks.length?('لسه قبل أول نقطة — عدد النقط: '+marks.length):'مفيش نقط لسه — دوس على أي جزء من الترجمة';
+  }
+}
+
+$('undo').onclick=()=>{const m=tapOrder.pop();if(!m)return;const i=marks.indexOf(m);if(i>=0)marks.splice(i,1);save();render()};
+function nudge(d){const m=tapOrder[tapOrder.length-1];if(!m)return;m.t=Math.max(0,Math.round((m.t+d)*100)/100);marks.sort((x,y)=>x.t-y.t);save();render()}
 $('minus').onclick=()=>nudge(-0.3);
 $('plus').onclick=()=>nudge(0.3);
-$('reset').onclick=()=>{if(confirm('مسح كل التوقيت؟')){state[mode]={marks:[],pos:0};save();render()}};
+$('reset').onclick=()=>{if(confirm('مسح كل النقط؟')){marks=[];tapOrder=[];save();render()}};
 
-document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;state.mode=mode;save();render()});
-
-$('play').onclick=()=>{if(a.paused){a.play();$('play').textContent='⏸ إيقاف'}else{a.pause();$('play').textContent='▶ تشغيل'}};
+$('play').onclick=()=>{if(a.paused){a.play()}else{a.pause()}};
 a.addEventListener('play',()=>$('play').textContent='⏸ إيقاف');
 a.addEventListener('pause',()=>$('play').textContent='▶ تشغيل');
 let seekBusy=false;
@@ -187,33 +153,24 @@ a.addEventListener('timeupdate',()=>{
   const d=a.duration||0;
   $('time').textContent=fmt(a.currentTime)+' / '+fmt(d);
   if(!seekBusy)$('seek').value=d?a.currentTime/d*100:0;
+  render();
 });
-$('seek').addEventListener('input',()=>{seekBusy=true;const d=a.duration||0;a.currentTime=d*($('seek').value/100);$('time').textContent=fmt(a.currentTime)+' / '+fmt(d)});
+$('seek').addEventListener('input',()=>{seekBusy=true;const d=a.duration||0;a.currentTime=d*($('seek').value/100)});
 $('seek').addEventListener('change',()=>{seekBusy=false});
 a.addEventListener('loadedmetadata',()=>{$('time').textContent='0:00 / '+fmt(a.duration)});
 
 function result(){
-  const T=targets(mode);
-  const marks=state[mode].marks.map(mk=>{const tg=T[mk.i]||{};return{v:tg.v,chip:(tg.ci||0),nohl:!!tg.nohl,t:mk.t}});
-  return JSON.stringify({clip:'c19',mode:mode,marks:marks});
+  const arr=marks.slice().sort((x,y)=>x.t-y.t).map(m=>({v:m.v,chip:m.chip,t:m.t}));
+  return JSON.stringify({clip:'c19',mode:'tap',marks:arr});
 }
 $('save').onclick=()=>{
-  const txt=result();
-  $('out').value=txt;save();
+  const txt=result();$('out').value=txt;save();
   try{navigator.clipboard.writeText(txt)}catch(e){}
-  toast('اتحفظ ✓ النص تحت جاهز للنسخ');
-  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  toast('اتحفظ ✓ ('+marks.length+' نقطة)');window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 };
-$('copy').onclick=async()=>{
-  const txt=result();$('out').value=txt;
+$('copy').onclick=async()=>{const txt=result();$('out').value=txt;
   try{await navigator.clipboard.writeText(txt)}catch(e){$('out').select();document.execCommand('copy')}
-  toast('اتنسخ ✓');window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
-};
-$('share').onclick=async()=>{
-  const txt=result();
-  if(navigator.share){try{await navigator.share({title:'توقيت التظليل',text:txt})}catch(e){}}
-  else{$('out').value=txt;$('out').select()}
-};
+  toast('اتنسخ ✓')};
 render();
 </script>
 </body>
