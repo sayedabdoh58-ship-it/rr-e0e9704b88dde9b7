@@ -1,9 +1,11 @@
 {
   "v": 1,
   "note": "Sun Quran remote config. rotation: ids of video clips (fasl) cycled between recitations. afterReciter: play a clip right after a reciter's recitation, at most once per minGapSec. clips: extra video clips (id, nameAr, nameEn, surahAr, surahEn, verses, sec, duration, video, audio paths under this site).",
-  "rotation": ["f01", "f02"],
-  "afterReciter": [
-    { "reciter": "ismail", "clip": "f03", "minGapSec": 10800 }
+  "rotation": [
+    "f01",
+    "f02",
+    "f03"
   ],
+  "afterReciter": [],
   "clips": []
 }
