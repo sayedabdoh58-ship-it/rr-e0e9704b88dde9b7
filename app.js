@@ -34,10 +34,10 @@ function top(title,back){return `<div class="top">${back?`<button class="back" d
 const OWN=()=>{try{return localStorage.getItem("owner")==="1"}catch(e){return false}};document.documentElement.classList.toggle("owner",OWN());
 function verse(){clear();const s=el(`<div class="screen splash"><div style="font-family:AmiriQuran,serif;direction:rtl;color:#f3dc9a;font-size:30px;line-height:2.1;padding:0 26px">﴿إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ﴾</div><div style="color:#d6e8df;opacity:.9;font-size:15px;line-height:1.6;padding:0 30px;margin-top:8px">Indeed We have sent it down as an Arabic Quran so that you may understand.</div></div>`);
  s.onclick=live;app.append(s);
- S.timer=setTimeout(live,3000)}
+ S.timer=setTimeout(live,1800)}
 function splash(){clear();const s=el(`<div class="screen splash"><div class="splogo">${LOGO}</div><h1 style="font-size:34px">${D.appName}</h1><div style="opacity:.8">${D.appNameEn}</div></div>`);
  s.onclick=verse;app.append(s);
- S.timer=setTimeout(verse,3000)} // logo animation plays, then straight into the live channel
+ S.timer=setTimeout(verse,1800)} // logo animation plays, then straight into the live channel
 function dur(x){const[m,s]=x.duration.split(":").map(Number);return m*60+s}
 function stop(){clearInterval(S.timer);S.timer=null;window.__rrHold=true;try{(window.__AUS||[]).forEach(x=>{try{x.pause()}catch(e){}});window.__AUS=(window.__AUS||[]).filter(x=>x===S.audio||x===S.preA)}catch(e){}if(S.audio){S.audio.pause();S.audio=null}if(S.preA){try{S.preA.removeAttribute("src");S.preA.load()}catch(e){}S.preA=null}}
 const ORN=`<svg viewBox="0 0 400 34" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="#5a4526" stroke-width="1.6" stroke-linecap="round"><path d="M8 17H150"/><path d="M392 17H250"/><path d="M150 17c10 0 14-9 24-9 8 0 10 7 4 9-6 2-8-5-2-6"/><path d="M250 17c-10 0-14-9-24-9-8 0-10 7-4 9 6 2 8-5 2-6"/><path d="M150 17c10 0 14 9 24 9 8 0 10-7 4-9-6-2-8 5-2 6"/><path d="M250 17c-10 0-14 9-24 9-8 0-10-7-4-9 6-2 8 5 2 6"/><path d="M22 12c14 0 14 10 28 10M22 22c14 0 14-10 28-10" opacity=".7"/><path d="M378 12c-14 0-14 10-28 10M378 22c-14 0-14-10-28-10" opacity=".7"/></g><path d="M200 4l12 13-12 13-12-13z" fill="#8a6a2f" stroke="#4a3818" stroke-width="1.2"/><path d="M200 10l6 7-6 7-6-7z" fill="#f1d58a"/><circle cx="8" cy="17" r="2.5" fill="#8a6a2f"/><circle cx="392" cy="17" r="2.5" fill="#8a6a2f"/></svg>`;
@@ -383,7 +383,7 @@ let planCache={d:null,p:null};
 try{const _bn=()=>setTimeout(()=>{try{if(window.SunNet&&SunNet.bannerReady)SunNet.bannerReady()}catch(e){}},1200);if(document.readyState==="complete")_bn();else window.addEventListener("load",_bn,{once:true})}catch(e){}
 /* remote config: RMT+"config.json" (cached in localStorage, bundled defaults as fallback) */
 try{window.__cfg=JSON.parse(localStorage.getItem("sqcfg")||"null")}catch(e){window.__cfg=null}
-try{fetch("https://sayedabdoh58-ship-it.github.io/rr-e0e9704b88dde9b7/config.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==="object"&&j.v){try{localStorage.setItem("sqcfg",JSON.stringify(j))}catch(e){}window.__cfg=j;planCache={d:null,p:null}}}).catch(()=>{})}catch(e){}
+try{fetch("https://sayedabdoh58-ship-it.github.io/rr-e0e9704b88dde9b7/config.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==="object"&&j.v){try{localStorage.setItem("sqcfg",JSON.stringify(j))}catch(e){}window.__cfg=j;planCache={d:null,p:null}}}).catch(()=>{}).finally(()=>{window.__cfgDone=1})}catch(e){window.__cfgDone=1}
 function dayPlan(d){if(planCache.d===d)return planCache.p;
  const R=D.reciters.filter(r=>r.excerpts.length),byId={};R.forEach(r=>r.excerpts.forEach(x=>byId[x.id]={r,x}));
  // Sayed 2026-12-02: the four longest clips anchor the night window 01:00-07:00 Cairo, never back to back.
@@ -586,7 +586,7 @@ function faslSync(s,c,tp){let v=s.querySelector("video.fv");if(!v){v=document.cr
  if(!v.__wd){v.__wd=1;let n=0;const iv=setInterval(()=>{try{if(!document.contains(v)){clearInterval(iv);return}const st=window.__live&&window.__live.liveState(window.__live.nowSec());if(!st||!st.cur.x.fasl)return;if(!v.paused&&v.readyState>=3){n=0;return}if(++n>=4&&!window.__vRmt){window.__vRmt=1;v.style.opacity="0";v.src=RMT+st.cur.x.video;v.play().catch(()=>{})}}catch(e){}},1000)}
  const t=Math.min(tp,c.x.sec-0.05);if(Math.abs(v.currentTime-t)>0.6){try{v.currentTime=t}catch(e){}}
  if(v.paused&&t<c.x.sec-0.3){v.play().catch(()=>{})}}
-function live(){clear();
+function live(){clear();if(!window.__cfgDone){if(!window.__cfgT0)window.__cfgT0=Date.now();if(Date.now()-window.__cfgT0<1500){S.timer=setTimeout(live,80);return}}
  const s=el(`<div class="screen player stage">${stageHTML({live:1,sched:1,root:1})}</div>`);app.append(s);
  s.querySelector("[data-sched]").onclick=schedule;xInit(s);
  const $=id=>s.querySelector("#"+id),bar=s.querySelector(".bar i");
