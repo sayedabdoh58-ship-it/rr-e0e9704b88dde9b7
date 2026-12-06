@@ -28,6 +28,9 @@ h1{font-size:22px;margin:0}
 @font-face{font-family:"AmiriQuran";src:url(assets/AmiriQuran.ttf) format("truetype");font-display:block}
 .stage{overflow:hidden;color:#fff}
 .stage .bg{position:absolute;inset:0;background-size:cover;background-position:50% 20%;transition:background-image .4s}
+.stage .post{display:none;position:absolute;inset:0;z-index:1;background-size:cover;background-position:50% 20%;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.stage.fasl .post{display:block}
+.stage.fasl .post.on{opacity:1;transition:none}
 .stage .vig{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 55%,rgba(0,0,0,.78) 100%)}
 .hd{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0;gap:8px}
 .hd .back{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
