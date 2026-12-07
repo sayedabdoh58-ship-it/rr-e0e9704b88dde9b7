@@ -662,8 +662,10 @@ if(!window.__rrHide){window.__rrHide=1;const hid=()=>{try{const a=!!(A&&!A.pause
  window.addEventListener("pageshow",()=>{try{if(window.__rrHold&&!window.__rrUser&&localStorage.getItem("want")==="1")window.__rrResume()}catch(e){}},true)}
 
 
- const tick=()=>{const n=Date.now();if(lastTick&&n-lastTick>2500)dbg("tick gap "+((n-lastTick)/1000).toFixed(1)+"s");lastTick=n;const _st=liveState(nowSec());render(_st);if(RES&&A.src&&A.readyState>=1&&!A.seeking){const _d=A.currentTime-_st.cur.off;if(_d<-2.5||_d>2.5){try{A.currentTime=Math.min(Math.max(0,_st.cur.off),(A.duration||1e9)-0.3)}catch(e){}}}if(!document.hidden&&n-(window.__rrSave||0)>3000){window.__rrSave=n;try{const _c=_st.cur;if(_c&&_c.x&&A.src&&A.readyState>=1&&A.currentTime>0)sesPut(_c.x.id,A.currentTime,!A.paused)}catch(e){}}};window.__tick=tick;tick();S.timer=setInterval(tick,500)}
+ const tick=()=>{const n=Date.now();if(lastTick&&n-lastTick>2500)dbg("tick gap "+((n-lastTick)/1000).toFixed(1)+"s");lastTick=n;const _st=liveState(nowSec());render(_st);if(RES&&A.src&&A.readyState>=1&&!A.seeking){const _d=A.currentTime-_st.cur.off;if(_d<-2.5||_d>2.5){try{A.currentTime=Math.min(Math.max(0,_st.cur.off),(A.duration||1e9)-0.3)}catch(e){}}}if(!document.hidden&&n-(window.__rrSave||0)>3000){window.__rrSave=n;try{const _c=_st.cur;if(_c&&_c.x&&A.src&&A.readyState>=1&&A.currentTime>0)sesPut(_c.x.id,A.currentTime,!A.paused)}catch(e){}}};window.__tick=tick;tick();S.timer=setInterval(tick,150)}
 
 const h=location.hash;
 if(h.startsWith("#live"))live();else if(h.startsWith("#schedule"))schedule();else if(!h&&sesGet())live();else splash();
 })();
+
+/*tick150*/
